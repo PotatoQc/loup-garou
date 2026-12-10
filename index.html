@@ -262,6 +262,11 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--surface2);b
 .np{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px;color:var(--muted)}
 .np.on{color:var(--ink);border-color:var(--village)}
 .np .x{background:none;border:none;color:var(--muted);padding:0 0 0 4px;font-size:16px}
+.qrbox{background:#fff;border-radius:14px;padding:6px;width:min(72vw,300px);margin:0 auto}
+.qrbox svg{display:block;width:100%;height:auto}
+.landing{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:460px;margin:0 auto;text-align:center}
+.landing h1{font-size:34px;margin:0}
+.landing .btn{min-height:68px;font-size:20px;width:100%}
 .foldbtn{display:none}
 .vchip{display:inline-flex;border:1px solid var(--line);background:var(--surface2);border-radius:999px;overflow:hidden}
 .vchip button{background:none;border:none;padding:6px 12px;font-size:14px}
@@ -293,6 +298,7 @@ details.manual summary{cursor:pointer;color:var(--muted);font-size:14px;margin-b
 <div id="toast" role="status" hidden></div>
 
 <script src="peerjs.min.js"></script>
+<script src="qrcode.js"></script>
 <script>
 /* ---------- Données : personnages du Pacte ---------- */
 const R={
@@ -860,12 +866,15 @@ function netSync(){
     if(st.started&&st.role){const k=st.role.key;if(NET.photoSent[id]!==k){NET.photoSent[id]=k;const u=photoURL(k);if(u&&u.startsWith("data:")){try{c.send({t:"photo",data:u})}catch(e){}}else{try{c.send({t:"photo",data:null})}catch(e){}}}}
   }
 }
+function netQR(){
+  try{if(typeof qrcode!=="function")return"";const q=qrcode(0,"M");q.addData(netLink());q.make();
+    return `<div class="qrbox" role="img" aria-label="Code QR à scanner par les joueurs">${q.createSvgTag({cellSize:6,margin:4,scalable:true})}</div><p class="hint" style="text-align:center">Les joueurs scannent ce code avec l'appareil photo de leur téléphone.</p>`}catch(e){return""}}
 function rNet(){
   if(!netOK())return"";
   if(!NET.peer)return `<section class="card col"><h3>Joueurs sur téléphone</h3><p class="hint">Chaque joueur ouvre un lien sur son téléphone, reçoit sa carte en privé et vote depuis son écran. Rien n'est envoyé à un serveur de jeu : c'est votre téléphone qui sert de relais.</p><div class="row"><button class="btn primary" data-act="net-start">Activer la connexion des joueurs</button></div></section>`;
   const slots=netSlots();
   return `<section class="card col"><h3>Joueurs sur téléphone</h3>
-  <p class="hint">Code de la partie</p><div class="netcode">${esc(NET.code)}</div>
+  ${netQR()}<p class="hint" style="text-align:center">Code de la partie</p><div class="netcode">${esc(NET.code)}</div>
   <p class="hint">Les joueurs ouvrent <b>${esc(netLink().replace(/^https?:\/\//,""))}</b> ou saisissent ce code sur la page « joueur ».</p>
   <div class="row"><button class="btn sm" data-act="net-copy">Partager le lien</button></div>
   ${NET.err?`<p class="warn">${esc(NET.err)}</p>`:""}
@@ -929,6 +938,9 @@ const H={
   "d-revive":()=>act(()=>{const p=P(S.ui.detail);p.alive=true;p.cause=null;log(`${p.name} revient en jeu (décision du meneur).`)}),
   "d-flag":d=>act(()=>{const p=P(S.ui.detail);p[d.f]=!p[d.f];log(`Meneur : ${p.name}, ${d.l} ${p[d.f]?"activé":"retiré"}.`)}),
   "d-group":()=>act(()=>{const p=P(S.ui.detail);p.group=p.group==="A"?"B":"A"}),
+  "mode-gm":()=>{try{sessionStorage.setItem("lg-mode","gm")}catch(e){}render();if(netOK())netStart()},
+  "mode-player":()=>{location.href="joueur.html"},
+  "mode-reset":()=>{try{sessionStorage.removeItem("lg-mode")}catch(e){}S.ui.menu=false;render()},
   menu:()=>ui(()=>{S.ui.menu=!S.ui.menu;S.ui.confirm=null}),
   "confirm-new":()=>ui(()=>S.ui.confirm="new"),
   "confirm-rematch":()=>ui(()=>S.ui.confirm="rematch"),
@@ -1052,6 +1064,7 @@ function rHeader(){
   const menu=!game?"":`<div class="menuwrap"><button class="btn sm ${S.ui.menu?"on":""}" data-act="menu" aria-haspopup="true" aria-expanded="${!!S.ui.menu}">⋯ Menu</button>${S.ui.menu?`<div class="menu" role="menu">
     <button data-act="hide">${S.hide?"Afficher les rôles":"Masquer les rôles"}</button>
     <button data-act="swap">Changer la disposition</button>
+    ${STANDALONE?'<button data-act="mode-reset">Retour à l\'accueil</button>':""}
     <button data-act="wake">Écran toujours allumé : ${wakeOn()?"oui":"non"}</button>
     <div class="sep"></div>
     ${cf==="rematch"?`<div class="confirmrow">Relancer avec les mêmes joueurs ?<div class="row"><button class="btn sm primary" data-act="rematch">Oui, rejouer</button><button class="btn sm" data-act="confirm-no">Non</button></div></div>`:`<button data-act="confirm-rematch">Rejouer (mêmes joueurs)</button>`}
@@ -1059,7 +1072,7 @@ function rHeader(){
   </div>`:""}</div>`;
   return `<header class="top"><div class="brand"><h1>Grimoire du Meneur</h1><small>Loups-Garous de Thiercelieux · Le Pacte</small>${game?`<span class="cyc">${cycleLabel()}</span>`:""}</div>
   <div class="row">${game?`<button class="btn sm" data-act="undo" ${hist.length?"":"disabled"} title="Annuler la dernière décision">↶ Annuler</button><button class="btn sm foldbtn ${S.ui.fold?"on":""}" data-act="fold">${S.ui.fold?"Voir la table":"Masquer la table"}</button>${menu}`
-  :(S.ui.confirm==="new"?`<span class="confirmbar">Tout remettre à zéro ? <button class="btn sm danger" data-act="new-yes">Oui</button><button class="btn sm" data-act="confirm-no">Non</button></span>`:`<button class="btn sm" data-act="confirm-new">Réinitialiser</button>`)}</div></header>`;
+  :(S.ui.confirm==="new"?`<span class="confirmbar">Tout remettre à zéro ? <button class="btn sm danger" data-act="new-yes">Oui</button><button class="btn sm" data-act="confirm-no">Non</button></span>`:`${STANDALONE?'<button class="btn sm" data-act="mode-reset">Accueil</button>':""}<button class="btn sm" data-act="confirm-new">Réinitialiser</button>`)}</div></header>`;
 }
 function rSetup(){
   const st=S.setupStep,labels=["Cartes bannies","Joueurs","Personnages","Noms","Disposition"];
@@ -1254,9 +1267,16 @@ function rGame(){
   ${S.ui.detail!=null?rDetail():tab==="journal"?rJournal():tab==="joueurs"?rPlayers():`<div class="col">${rTurn()}</div>`}</aside></div>`;
 }
 function fit(){document.querySelectorAll(".tablewrap").forEach(w=>{const t=w.querySelector(".table");if(!t)return;const W=parseFloat(t.style.minWidth)||t.offsetWidth;t.style.zoom=Math.min(1,Math.max(.5,(w.clientWidth-2)/W))})}
-function render(){document.getElementById("app").innerHTML=S.phase==="game"?rGame():rSetup();fit();try{netSync()}catch(e){}}
+const modeGet=()=>{try{return sessionStorage.getItem("lg-mode")}catch(e){return"gm"}};
+function rLanding(){return `<div class="landing"><div><h1>Grimoire du Meneur</h1><small class="hint">Loups-Garous de Thiercelieux · Le Pacte</small></div>
+  <p>Qui êtes-vous ?</p>
+  <button class="btn primary" data-act="mode-gm">Je suis le maître du jeu</button>
+  <button class="btn" data-act="mode-player">Je suis un joueur</button>
+  ${S.phase==="game"?'<p class="hint">Une partie est en cours sur cet appareil : choisissez « maître du jeu » pour la reprendre.</p>':""}</div>`}
+function render(){const lan=STANDALONE&&!modeGet();document.getElementById("app").innerHTML=lan?rLanding():S.phase==="game"?rGame():rSetup();fit();try{netSync()}catch(e){}}
 let rw=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>40&&!drag){rw=innerWidth;render()}else fit()});
 render();
+if(STANDALONE&&modeGet()==="gm"&&netOK())netStart();
 </script>
 
 </body></html>
