@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "games": {
+      "$code": {
+        "meta": {
+          ".read": true,
+          ".write": "auth != null && newData.child('hostUid').val() === auth.uid && (!data.exists() || data.child('hostUid').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['hostUid'])",
+          "hostUid": { ".validate": "newData.isString()" },
+          "started": { ".validate": "newData.isBoolean()" },
+          "free": { ".validate": "newData.isNumber()" },
+          "ts": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "joins": {
+          ".read": "auth != null && root.child('games/' + $code + '/meta/hostUid').val() === auth.uid",
+          "$tok": {
+            ".read": "auth != null && $tok.length >= 16",
+            ".write": "auth != null && $tok.length >= 16 && (newData.exists() || root.child('games/' + $code + '/meta/hostUid').val() === auth.uid)",
+            ".validate": "newData.hasChild('name')",
+            "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "seen": { ".validate": "newData.isBoolean()" },
+            "ts": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "cards": {
+          "$tok": {
+            ".read": "auth != null && $tok.length >= 16",
+            ".write": "auth != null && root.child('games/' + $code + '/meta/hostUid').val() === auth.uid",
+            "j": { ".validate": "newData.isString() && newData.val().length <= 20000" },
+            "photo": { ".validate": "newData.isString() && newData.val().length <= 200000" },
+            "ts": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "votes": {
+          ".read": "auth != null && root.child('games/' + $code + '/meta/hostUid').val() === auth.uid",
+          "$tok": {
+            ".read": "auth != null && $tok.length >= 16",
+            ".write": "auth != null && $tok.length >= 16",
+            "target": { ".validate": "newData.isNumber()" },
+            "rnd": { ".validate": "newData.isString() && newData.val().length <= 32" },
+            "ts": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

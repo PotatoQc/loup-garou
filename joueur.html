@@ -39,45 +39,51 @@ input{background:var(--surface2);border:1px solid var(--line);border-radius:12px
 </head>
 <body>
 <main id="app"></main>
-<script src="peerjs.min.js"></script>
+<script src="fb.bundle.js"></script>
 <script>
-const ICE={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turns:openrelay.metered.ca:443"],username:"openrelayproject",credential:"openrelayproject"}],sdpSemantics:"unified-plan"}};
 const $=document.getElementById("app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let code=(new URLSearchParams(location.search).get("c")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-let tok=ls.get("lg-tok");if(!tok){tok=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);ls.set("lg-tok",tok)}
-let V={step:code?"connect":"code",conn:null,peer:null,lobby:null,st:null,photo:null,reveal:false,msg:"",retry:null,mine:ls.get("lg-joined-"+code)};
-let lastKey="";
-function connect(){
-  clearTimeout(V.retry);V.step=V.st?"play":"connect";V.msg="";draw();
-  try{if(V.conn)V.conn.close()}catch(e){}
-  if(!V.peer||V.peer.destroyed){V.peer=new Peer(window.LG_PEER||ICE);V.peer.on("error",e=>{V.msg=e&&e.type==="peer-unavailable"?"Partie introuvable. Vérifiez le code.":"Connexion impossible ("+(e&&e.type||"?")+").";if(!V.st)V.step="code";draw();again()})}
-  const go=()=>{V.stat="Service joint. Recherche du meneur…";draw();const c=V.peer.connect("lgm-"+code,{reliable:true});V.conn=c;V.t0=Date.now();
-    clearInterval(V.iv);V.iv=setInterval(()=>{if(c.open||V.conn!==c){clearInterval(V.iv);return}const s=(c.peerConnection&&c.peerConnection.iceConnectionState)||"…",d=Math.round((Date.now()-V.t0)/1000);
-      V.stat="Liaison en cours ("+s+", "+d+" s)";if(d>=15){V.msg="La liaison avec le meneur n'aboutit pas. Vérifiez que vous êtes sur le même Wi‑Fi que lui, désactivez un éventuel VPN, ou réessayez.";try{c.close()}catch(e){}clearInterval(V.iv);again()}draw()},1000);
-    c.on("open",()=>{V.stat="Liaison établie.";clearInterval(V.iv);c.send({t:"hello"});if(V.mine)c.send({t:"join",name:ls.get("lg-name")||"Joueur",tok})});
-    c.on("data",onMsg);c.on("close",()=>{V.conn=null;if(V.st){V.msg="Connexion perdue, reconnexion…";draw()}again()});c.on("error",()=>again())};
-  if(V.peer.open)go();else V.peer.once("open",go)
+let tok=ls.get("lg-tok");if(!tok||tok.length<20){tok=Array.from({length:3},()=>Math.random().toString(36).slice(2)).join("").slice(0,24).padEnd(24,"x");ls.set("lg-tok",tok)}
+const V={step:code?"connect":"code",game:undefined,joined:!!ls.get("lg-joined-"+code),seenJoin:false,st:null,photo:null,reveal:false,msg:"",stat:"",un:[]};
+let hb=null,lastDraw="";
+function errText(e){const c=(e&&(e.code||e.message))||"";
+  if(/permission/i.test(c))return"Accès refusé par la base de données.";
+  if(/network|unavailable|offline/i.test(c))return"Réseau indisponible.";
+  if(/admin-restricted|operation-not-allowed/.test(c))return"Connexion anonyme non activée dans Firebase.";
+  return"Erreur de connexion ("+c+").";}
+function start(){
+  V.un.forEach(f=>{try{f()}catch(e){}});V.un=[];clearInterval(hb);
+  V.step=V.joined&&V.st?"play":"connect";V.stat="Connexion à la base…";V.msg="";V.game=undefined;draw();
+  if(!window.FB){V.msg="Service indisponible.";draw();return}
+  FB.onError(e=>{V.msg=errText(e);draw()});
+  FB.ready.then(()=>{V.stat="Recherche de la partie…";draw();
+    V.un.push(FB.gameOn(code,g=>{V.game=g;
+      if(!g){if(!V.st){V.step="code";V.msg="Partie introuvable. Vérifiez le code.";V.joined=false}}
+      else{V.msg=V.msg==="Partie introuvable. Vérifiez le code."?"":V.msg;if(!V.st)V.step=V.joined?"connect":"name"}
+      draw()}));
+    V.un.push(FB.joinOn(code,tok,d=>{if(d){V.seenJoin=true}else if(V.seenJoin){V.seenJoin=false;V.joined=false;V.st=null;ls.del("lg-joined-"+code);V.step="name";V.msg="Le meneur vous a retiré de la partie.";draw()}}));
+    V.un.push(FB.cardOn(code,tok,d=>{if(!d||!d.j)return;try{V.st=JSON.parse(d.j)}catch(e){return}
+      if(d.photo!==undefined){V.photo=d.photo||null}
+      const k=V.st.role?V.st.role.key:"";if(k!==V.lastKey){V.lastKey=k;V.reveal=false}
+      V.joined=true;V.step="play";V.msg="";draw()}));
+    hb=setInterval(beat,25000);beat()}).catch(e=>{V.msg=errText(e);draw()});
 }
-function again(){clearTimeout(V.retry);V.retry=setTimeout(()=>{if(code&&(!V.conn||!V.conn.open))connect()},3000)}
-function onMsg(m){if(!m)return;
-  if(m.t==="lobby"){V.lobby=m;if(!V.st&&V.mine==null)V.step="name";draw()}
-  else if(m.t==="state"){V.st=m;V.step="play";V.msg="";const k=m.role?m.role.key:"";if(k!==lastKey){lastKey=k;V.reveal=false;V.photo=null}draw()}
-  else if(m.t==="photo"){V.photo=m.data;draw()}
-  else if(m.t==="deny"){V.mine=null;V.st=null;ls.del("lg-joined-"+code);V.msg=m.why||"Refusé.";V.step="name";try{V.conn.send({t:"hello"})}catch(e){}draw()}
-  else if(m.t==="kick"){V.mine=null;V.st=null;ls.del("lg-joined-"+code);V.step="name";V.msg="Le meneur vous a déconnecté.";draw()}
+function beat(){if(V.joined)FB.joinPut(code,tok,{ts:Date.now()}).catch(()=>{})}
+function joinName(){const el=document.getElementById("pname"),name=(el?el.value:"").replace(/\s+/g," ").trim().slice(0,20);
+  if(!name){V.msg="Saisissez votre nom.";draw();return}
+  ls.set("lg-name",name);ls.set("lg-joined-"+code,"1");V.joined=true;V.msg="";V.step="connect";V.stat="En attente du meneur…";draw();
+  FB.joinPut(code,tok,{name,ts:Date.now()}).catch(e=>{V.joined=false;ls.del("lg-joined-"+code);V.step="name";V.msg=errText(e);draw()});
+  setTimeout(()=>{if(V.joined&&!V.st&&V.game&&(V.game.started||V.game.free===0)){V.msg=V.game.started?"La partie a déjà commencé.":"La partie est complète.";V.joined=false;ls.del("lg-joined-"+code);V.step="name";FB.joinDel(code,tok).catch(()=>{});draw()}},6000);
 }
-function joinName(){const el=document.getElementById("pname"),name=(el?el.value:"").trim();if(!name){V.msg="Saisissez votre nom.";draw();return}ls.set("lg-name",name);ls.set("lg-joined-"+code,"1");V.mine="1";V.msg="";V.step="connect";draw();try{V.conn.send({t:"join",name,tok})}catch(e){}}
-function claim(id){V.mine=id;ls.set("lg-claim-"+code,id);try{V.conn.send({t:"claim",id,tok})}catch(e){}V.step="play";draw()}
-function send(m){try{V.conn&&V.conn.open&&V.conn.send(m)}catch(e){}}
-function vote(id){send({t:"vote",target:id})}
+function vote(id){const st=V.st;if(!st||!st.vote||st.vote.locked)return;st.vote.mine=id;draw();FB.votePut(code,tok,{target:id,rnd:st.vote.rnd,ts:Date.now()}).catch(e=>{V.msg=errText(e);draw()})}
 function draw(){
   const s=V.step;let h=`<div class="top"><h1>Loup-Garou</h1>${V.st&&V.st.cycle?`<span class="pill">${esc(V.st.cycle)}</span>`:""}</div>`;
   if(V.msg)h+=`<p class="err">${esc(V.msg)}</p>`;
-  if(s==="code")h+=`<div class="card"><p>Entrez le code affiché par le meneur.</p><input id="code" value="${esc(code)}" maxlength="5" autocomplete="off" autocapitalize="characters" inputmode="text" aria-label="Code de la partie"><button class="primary" data-a="join">Rejoindre</button></div>`;
-  else if(s==="connect")h+=`<div class="card"><p>Connexion à la partie <b>${esc(code)}</b>…</p><p class="hint">${esc(V.stat||"")}</p><p class="hint">Si rien ne se passe, vérifiez que le meneur a l'écran ouvert sur l'étape « Connexion ».</p><button data-a="change">Changer de code</button></div>`;
-  else if(s==="name"){const lb=V.lobby||{};h+=`<div class="card"><p>Quel est votre nom ?</p><input id="pname" class="nm" value="${esc(ls.get("lg-name")||"")}" maxlength="20" autocomplete="off" aria-label="Votre nom"><button class="primary" data-a="joinname" ${lb.started||lb.free===0?"disabled":""}>Rejoindre la partie</button>${lb.started?'<p class="hint">La partie a déjà commencé.</p>':lb.free===0?'<p class="hint">La partie est complète.</p>':""}</div>`}
+  if(s==="code")h+=`<div class="card"><p>Entrez le code affiché par le meneur.</p><input id="code" value="${esc(code)}" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="Code de la partie"><button class="primary" data-a="join">Rejoindre</button></div>`;
+  else if(s==="connect")h+=`<div class="card"><p>Partie <b>${esc(code)}</b></p><p class="hint">${esc(V.stat||"")}</p><p class="hint">Si rien ne se passe, vérifiez que le meneur a l'écran ouvert sur l'étape « Connexion ».</p><button data-a="change">Changer de code</button></div>`;
+  else if(s==="name"){const g=V.game||{};h+=`<div class="card"><p>Quel est votre nom ?</p><input id="pname" class="nm" value="${esc(ls.get("lg-name")||"")}" maxlength="20" autocomplete="off" aria-label="Votre nom"><button class="primary" data-a="joinname" ${g.started||g.free===0?"disabled":""}>Rejoindre la partie</button>${g.started?'<p class="hint">La partie a déjà commencé.</p>':g.free===0?'<p class="hint">La partie est complète.</p>':""}</div>`}
   else if(s==="play"&&V.st){const st=V.st;h+=`<p class="hint">${esc(st.name)}${st.captain?" · ★ Capitaine":""}</p>`;
     if(!st.started)h+=`<div class="card"><p>Vous êtes connecté·e, <b>${esc(st.name)}</b>.</p><p class="hint">La partie va commencer. Gardez cet écran ouvert.</p></div>`;
     else{const r=st.role;
@@ -89,20 +95,19 @@ function draw(){
       else if(st.vote&&st.noVote&&st.alive)h+=`<div class="card"><p>Vous ne votez plus.</p></div>`;
       if(st.dead&&st.dead.length)h+=`<p class="hint">Morts : ${st.dead.map(esc).join(", ")}</p>`}}
   else h+=`<div class="card"><p>Chargement…</p></div>`;
-  const key=h;if(key===lastDraw)return;lastDraw=key;const act=document.activeElement&&document.activeElement.id,val=act?document.activeElement.value:null;$.innerHTML=h;if(act){const n=document.getElementById(act);if(n){n.value=val;n.focus()}}
+  if(h===lastDraw)return;lastDraw=h;const act=document.activeElement&&document.activeElement.id,val=act?document.activeElement.value:null;$.innerHTML=h;if(act){const n=document.getElementById(act);if(n){n.value=val;n.focus()}}
 }
-let lastDraw="";
 $.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
-  if(a==="join"){const c=document.getElementById("code").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length<4){V.msg="Code trop court.";draw();return}code=c;V.mine=ls.get("lg-joined-"+code);V.step="connect";connect()}
-  else if(a==="change"){clearTimeout(V.retry);try{V.conn&&V.conn.close()}catch(e){}code="";V.step="code";V.msg="";lastDraw="";draw()}
+  if(a==="join"){const c=document.getElementById("code").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length<4){V.msg="Code trop court.";draw();return}code=c;V.joined=!!ls.get("lg-joined-"+code);V.st=null;start()}
+  else if(a==="change"){V.un.forEach(f=>{try{f()}catch(e){}});V.un=[];clearInterval(hb);code="";V.st=null;V.step="code";V.msg="";lastDraw="";draw()}
   else if(a==="joinname")joinName();
-  else if(a==="reveal"){V.reveal=true;send({t:"seen"});draw()}
+  else if(a==="reveal"){V.reveal=true;FB.joinPut(code,tok,{seen:true,ts:Date.now()}).catch(()=>{});draw()}
   else if(a==="hide"){V.reveal=false;draw()}
   else if(a==="vote")vote(+b.dataset.id)});
 $.addEventListener("input",e=>{if(e.target.id==="code")e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"")});
 let WL=null;function wake(){try{if(navigator.wakeLock&&document.visibilityState==="visible")navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wake();if(code&&(!V.conn||!V.conn.open))connect()}});
-wake();draw();if(code)connect();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wake();beat()}});
+wake();draw();if(code)start();
 </script>
 </body>
 </html>

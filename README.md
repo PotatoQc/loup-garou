@@ -4,7 +4,8 @@ Application de maître du jeu, avec une page pour les joueurs.
 
 - `index.html` : l'application du **meneur** (préparation, nuits guidées, votes, journal).
 - `joueur.html` : la page des **joueurs** (carte privée, vote depuis le téléphone).
-- `peerjs.min.js` : bibliothèque de connexion directe entre téléphones (WebRTC).
+- `fb.bundle.js` : client Firebase (généré depuis `firebase/fb.src.js`).
+- `database.rules.json` : règles de sécurité à coller dans la Realtime Database.
 
 ## Utilisation
 
@@ -21,9 +22,15 @@ Ces illustrations appartiennent à leurs auteurs et à l'éditeur du jeu. Elles 
 
 ## À savoir
 
-- La connexion passe directement de téléphone à téléphone. Le service public gratuit de PeerJS ne sert qu'à mettre les appareils en relation.
-- Le téléphone du meneur doit rester ouvert pendant la partie. Les joueurs qui perdent la connexion reviennent seuls en rouvrant la page.
-- Sur certains réseaux (Wi-Fi d'entreprise, partage de connexion), la connexion directe peut échouer.
+- Les téléphones passent par une base Firebase Realtime Database : ça marche sur n'importe quel réseau (Wi-Fi différent, données mobiles).
+- Chaque joueur n'a accès qu'à son propre emplacement dans la base (clé aléatoire stockée sur son téléphone) : les rôles des autres restent secrets.
+- Le téléphone du meneur gère la partie : il doit rester ouvert. Un joueur qui perd la connexion revient seul en rouvrant la page.
+
+## Configuration Firebase (une seule fois)
+
+1. Console Firebase → **Build → Realtime Database** → créer la base.
+2. **Build → Authentication → Sign-in method** → activer **Anonyme**.
+3. Realtime Database → onglet **Règles** → coller le contenu de `database.rules.json` → **Publier**.
 
 ## Mise en ligne (GitHub Pages)
 

@@ -297,7 +297,7 @@ details.manual summary{cursor:pointer;color:var(--muted);font-size:14px;margin-b
 <input type="file" id="bulkInput" accept="image/*" multiple hidden>
 <div id="toast" role="status" hidden></div>
 
-<script src="peerjs.min.js"></script>
+<script src="fb.bundle.js"></script>
 <script src="qrcode.js"></script>
 <script>
 /* ---------- Données : personnages du Pacte ---------- */
@@ -619,7 +619,7 @@ function resolveNight(){
   startDay(S.cycle.k);
 }
 function startDay(k){
-  S.cycle={t:"day",k};S.day={judgeAgain:false,votes:{},pv:{},pvLock:false};timerReset();
+  S.cycle={t:"day",k};S.day={judgeAgain:false,votes:{},pv:{},pvLock:false,rid:0};timerReset();
   S.steps=["aube"];if(k===1)S.steps.push("presentation");if(S.captainOpt&&k===1&&!S.players.some(p=>p.captain))S.steps.push("capitaine");
   S.steps.push("vote","crepuscule");S.stepIdx=0;S.ui.sel=[];
   log("Le jour se lève.","phase");
@@ -778,7 +778,7 @@ function voteKill(t){
   else{if(p.role==="ange"&&S.cycle.k===1)S.forceWin="L'Ange";kill(t,"vote")}
   afterVote();
 }
-function afterVote(){S.ui.sel=[];if(S.day.judgeAgain){S.day.judgeAgain=false;S.day.votes={};S.day.pv={};S.day.pvLock=false;log("Second vote immédiat.")}else next()}
+function afterVote(){S.ui.sel=[];if(S.day.judgeAgain){S.day.judgeAgain=false;S.day.votes={};S.day.pv={};S.day.pvLock=false;S.day.rid=(S.day.rid||0)+1;log("Second vote immédiat.")}else next()}
 function resolvePending(x,t){
   if(x.t==="hunter"){if(t!=null)kill(t,"chasseur");else log("Le Chasseur ne tire sur personne.")}
   else if(x.t==="captain"){if(t!=null){P(t).captain=true;log(`${P(t).name} devient Capitaine.`)}else log("Pas de nouveau Capitaine.")}
@@ -806,91 +806,100 @@ function wakeReq(){try{if(!wakeOn()||S.phase!=="game"||!navigator.wakeLock||docu
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wakeReq()});
 
 
-/* ---------- Joueurs sur téléphone (connexion directe WebRTC, sans serveur de jeu) ---------- */
+/* ---------- Joueurs sur téléphone (base Firebase Realtime Database) ---------- */
 function netLoadTok(){try{return JSON.parse(localStorage.getItem(KEY+"-nettok")||"{}")}catch(e){return{}}}
 function netSaveTok(){try{localStorage.setItem(KEY+"-nettok",JSON.stringify({tokens:NET.tokens,auto:NET.auto}))}catch(e){}}
-const NET={peer:null,code:"",conns:{},tokens:(netLoadTok().tokens||{}),auto:(netLoadTok().auto||{}),sent:{},photoSent:{},seen:{},err:""};
-const netOK=()=>typeof window.Peer==="function";
+const NET={peer:null,up:false,uid:"",code:"",conns:{},tokens:(netLoadTok().tokens||{}),auto:(netLoadTok().auto||{}),sent:{},seen:{},small:{},photoFor:{},err:"",tries:0,gsent:""};
+const netOK=()=>!!window.FB;
 function netSlots(){return S.phase==="game"?S.players.map(p=>({id:p.id,name:p.name})):Array.from({length:S.n},(_,i)=>({id:i,name:(S.names[i]||"").trim()||"Joueur "+(i+1)}))}
 function netLink(){try{return new URL("joueur.html?c="+NET.code,location.href).href}catch(e){return""}}
 function netCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ",d="23456789";let s="";for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s+d[Math.floor(Math.random()*d.length)]}
-const NET_ICE={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turns:openrelay.metered.ca:443"],username:"openrelayproject",credential:"openrelayproject"}],sdpSemantics:"unified-plan"}};
+function netErrText(e){const c=(e&&(e.code||e.message))||"";
+  if(/permission|PERMISSION/.test(c))return"Accès refusé par la base : vérifiez que les règles de la Realtime Database sont bien installées.";
+  if(/network|unavailable|offline/i.test(c))return"Réseau indisponible.";
+  if(/admin-restricted|operation-not-allowed/.test(c))return"La connexion anonyme n'est pas activée dans Firebase (Authentication).";
+  return"Erreur Firebase ("+c+").";}
+function netFail(e){NET.err=netErrText(e);render()}
 function netStart(){
   if(!netOK()){toast("La connexion des joueurs n'est pas disponible sur cette page.");return}
-  if(NET.peer)return;
+  if(NET.peer)return;NET.peer=true;NET.err="";
   let code="";try{code=localStorage.getItem(KEY+"-netcode")||""}catch(e){}
   if(!code){code=netCode();try{localStorage.setItem(KEY+"-netcode",code)}catch(e){}}
-  NET.code=code;NET.err="";
-  const p=new Peer("lgm-"+code,window.LG_PEER||NET_ICE);NET.peer=p;NET.up=false;
-  p.on("open",()=>{NET.err="";NET.up=true;render()});
-  p.on("connection",c=>{NET.pend=(NET.pend||0)+1;c.on("data",m=>netMsg(c,m));c.on("close",()=>{NET.pend=Math.max(0,(NET.pend||1)-1);netGone(c)});c.on("error",()=>netGone(c));render()});
-  p.on("disconnected",()=>{NET.up=false;render();try{p.reconnect()}catch(e){}});
-  p.on("error",e=>{if(e&&e.type==="unavailable-id"){try{localStorage.removeItem(KEY+"-netcode")}catch(_){}try{p.destroy()}catch(_){}NET.peer=null;netStart();return}
-    NET.err=e&&e.type==="network"?"Connexion au service d'appairage impossible.":"Erreur de connexion ("+(e&&e.type||"?")+").";render()});
-  render();
+  NET.code=code;FB.onError(netFail);render();
+  FB.ready.then(uid=>{NET.uid=uid;return netPublish()}).then(()=>{NET.up=true;NET.err="";
+    FB.joinsOn(NET.code,netJoins);FB.votesOn(NET.code,netVotes);
+    setInterval(()=>{if(netAliveRefresh())render()},20000);render()}).catch(netFail);
 }
-function netGone(c){for(const id in NET.conns)if(NET.conns[id]===c){delete NET.conns[id];delete NET.sent[id]}render()}
-function netKick(id){const c=NET.conns[id];delete NET.tokens[id];netSaveTok();if(NET.auto[id]&&S.phase!=="game"){S.names[id]="";delete NET.auto[id];save()}if(c){try{c.send({t:"kick"});setTimeout(()=>c.close(),200)}catch(e){}}delete NET.conns[id];delete NET.sent[id];render()}
+function netPublish(){return FB.gameSet(NET.code,{hostUid:NET.uid,started:S.phase==="game",free:netFreeCount(),ts:Date.now()}).catch(e=>{
+  if(/permission/i.test((e&&(e.code||e.message))||"")&&NET.tries<3){NET.tries++;NET.code=netCode();try{localStorage.setItem(KEY+"-netcode",NET.code)}catch(_){}return netPublish()}throw e})}
+function netFree(){return Array.from({length:S.n},(_,i)=>i).filter(i=>!(S.names[i]||"").trim()&&NET.tokens[i]==null)}
+function netFreeCount(){return S.phase==="game"?0:netFree().length}
+function tokId(tok){const k=Object.keys(NET.tokens).find(k=>NET.tokens[k]===tok);return k==null?null:+k}
+function netAliveRefresh(){let ch=false;for(const id in NET.tokens){const a=Date.now()-(NET.ts&&NET.ts[id]||0)<70000;if(NET.conns[id]!==a){NET.conns[id]=a;ch=true}}return ch}
+function netJoins(map){
+  let ch=false;NET.ts=NET.ts||{};
+  for(const tok of Object.keys(map)){const d=map[tok]||{};let id=tokId(tok);
+    if(id==null){if(S.phase==="game")continue;let name=String(d.name||"").replace(/\s+/g," ").trim().slice(0,20);if(!name)continue;
+      const fr=netFree();if(!fr.length)continue;
+      const used=netSlots().map(s=>s.name.toLowerCase());const base=name;let k=2;while(used.includes(name.toLowerCase()))name=base+" "+k++;
+      id=fr[0];S.names[id]=name;NET.auto[id]=true;NET.tokens[id]=tok;ch=true}
+    NET.ts[id]=d.ts||0;if(!!d.seen!==!!NET.seen[id]){NET.seen[id]=!!d.seen;ch=true}}
+  if(netAliveRefresh())ch=true;
+  if(ch){netSaveTok();save();render()}
+}
+function netKick(id){const tok=NET.tokens[id];if(tok){FB.joinDel(NET.code,tok).catch(netFail);FB.cardDel(NET.code,tok).catch(()=>{})}
+  delete NET.tokens[id];delete NET.conns[id];delete NET.sent[id];delete NET.seen[id];delete NET.photoFor[id];
+  if(NET.auto[id]&&S.phase!=="game"){S.names[id]="";save()}delete NET.auto[id];netSaveTok();render()}
 function netCopy(){const l=netLink();if(navigator.share){navigator.share({title:"Loup-Garou",text:"Rejoins la partie : code "+NET.code,url:l}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(l).then(()=>toast("Lien copié."))}}
-function netFree(){return Array.from({length:S.n},(_,i)=>i).filter(i=>!(S.names[i]||"").trim()&&!NET.conns[i])}
-function netLobby(){return {t:"lobby",code:NET.code,started:S.phase==="game",free:S.phase==="game"?0:netFree().length}}
-function netMsg(c,m){
-  if(!m||typeof m!=="object")return;
-  if(m.t==="hello"){try{c.send(netLobby())}catch(e){}return}
-  if(m.t==="join"){const tok=String(m.tok||"").slice(0,64);let name=String(m.name||"").replace(/\s+/g," ").trim().slice(0,20);
-    if(!name){try{c.send({t:"deny",why:"Saisissez votre nom."})}catch(e){}return}
-    const known=Object.keys(NET.tokens).find(k=>NET.tokens[k]===tok);
-    if(known!=null){const id=+known;const old=NET.conns[id];if(old&&old!==c){try{old.close()}catch(e){}}NET.conns[id]=c;c._pid=id;delete NET.sent[id];
-      if(S.phase!=="game"&&NET.auto[id]){S.names[id]=name;save()}render();return}
-    if(S.phase==="game"){try{c.send({t:"deny",why:"La partie a déjà commencé."})}catch(e){}return}
-    const fr=netFree();if(!fr.length){try{c.send({t:"deny",why:"La partie est complète."})}catch(e){}return}
-    const used=netSlots().map(s=>s.name.toLowerCase());let base=name,k=2;while(used.includes(name.toLowerCase()))name=base+" "+k++;
-    const id=fr[0];S.names[id]=name;NET.auto[id]=true;NET.tokens[id]=tok;NET.conns[id]=c;c._pid=id;delete NET.sent[id];netSaveTok();save();render();return}
-  if(m.t==="claim"){const id=+m.id,tok=String(m.tok||"").slice(0,64);
-    if(!netSlots().some(s=>s.id===id)){try{c.send({t:"deny",why:"Ce joueur n'existe plus."})}catch(e){}return}
-    if(NET.tokens[id]&&NET.tokens[id]!==tok){try{c.send({t:"deny",why:"Cette place est déjà prise."})}catch(e){}return}
-    const old=NET.conns[id];if(old&&old!==c){try{old.close()}catch(e){}}
-    NET.tokens[id]=tok;NET.conns[id]=c;c._pid=id;delete NET.sent[id];netSaveTok();render();return}
-  const id=c._pid;if(id==null||NET.conns[id]!==c)return;
-  if(m.t==="seen"){NET.seen[id]=true;render();return}
-  if(m.t==="vote"){if(!voteOpenNet())return;const p=P(id),t=P(+m.target);if(!p||!p.alive||p.noVote||!t||!t.alive||S.day.pvLock)return;
-    S.day.pv=S.day.pv||{};S.day.pv[id]=t.id;syncLead();save();render()}
+function netRnd(){return S.cycle&&S.day?S.cycle.t+S.cycle.k+"-"+(S.day.rid||0):""}
+function netVotes(map){
+  let ch=false;
+  for(const tok of Object.keys(map)){const d=map[tok]||{},id=tokId(tok);if(id==null||d.rnd!==netRnd())continue;
+    if(!voteOpenNet())continue;const p=P(id),t=P(+d.target);if(!p||!p.alive||p.noVote||!t||!t.alive||S.day.pvLock)continue;
+    S.day.pv=S.day.pv||{};if(S.day.pv[id]!==t.id){S.day.pv[id]=t.id;ch=true}}
+  if(ch){syncLead();save();render()}
 }
 function voteOpenNet(){return S.phase==="game"&&!!S.cycle&&S.cycle.t==="day"&&!S.pending.length&&!S.result&&S.ui.servante==null&&curStep()==="vote"&&!!S.day}
 function netStateFor(id){
-  if(S.phase!=="game"){const s=netSlots().find(x=>x.id===id);return {t:"state",started:false,name:s?s.name:""}}
-  const p=P(id);if(!p)return {t:"state",started:false,name:""};
+  if(S.phase!=="game"){const s=netSlots().find(x=>x.id===id);return {started:false,name:s?s.name:""}}
+  const p=P(id);if(!p)return {started:false,name:""};
   const d=roleOf(p.role),isW=WOLF_ROLES.includes(p.role);
   const role={key:p.role,n:rn(p.role),d:d.d||"",c:camp(p)};
   if(isW)role.mates=S.players.filter(q=>q.id!==id&&WOLF_ROLES.includes(q.role)).map(q=>q.name);
   if(p.lover){const o=S.players.find(q=>q.lover&&q.id!==id);if(o)role.lover=o.name}
   const open=voteOpenNet(),pv=pvOf();
-  const st={t:"state",started:true,name:p.name,alive:p.alive,captain:!!p.captain,cycle:cycleLabel(),ph:S.cycle?S.cycle.t:"",role,
+  const st={started:true,name:p.name,alive:p.alive,captain:!!p.captain,cycle:cycleLabel(),ph:S.cycle?S.cycle.t:"",role,
     dead:S.players.filter(q=>!q.alive).map(q=>q.name),winner:winner(),noVote:!!p.noVote};
-  if(open){st.vote={cands:S.players.filter(q=>q.alive).map(q=>({id:q.id,name:q.name})),mine:pv[id]??null,locked:!!S.day.pvLock,
+  if(open){st.vote={rnd:netRnd(),cands:S.players.filter(q=>q.alive).map(q=>({id:q.id,name:q.name})),mine:pv[id]??null,locked:!!S.day.pvLock,
     reveal:S.day.pvLock?Object.keys(pv).filter(k=>P(+k)&&P(+k).alive).map(k=>({from:P(+k).name,to:P(pv[k])?P(pv[k]).name:"?"})):null}}
-  if(S.hide)st.hideCard=false;
   return st}
+function netSmall(key,url){return new Promise(res=>{const im=new Image();im.onload=()=>{const m=320,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);NET.small[key]=c.toDataURL("image/jpeg",.72);res()};im.onerror=()=>{NET.small[key]="";res()};im.src=url})}
 function netSync(){
-  if(!NET.peer)return;
-  for(const id in NET.conns){const c=NET.conns[id];if(!c.open)continue;
-    const st=netStateFor(+id),j=JSON.stringify(st);
-    if(NET.sent[id]!==j){NET.sent[id]=j;try{c.send(st)}catch(e){}}
-    if(st.started&&st.role){const k=st.role.key;if(NET.photoSent[id]!==k){NET.photoSent[id]=k;const u=photoURL(k);if(u&&u.startsWith("data:")){try{c.send({t:"photo",data:u})}catch(e){}}else{try{c.send({t:"photo",data:null})}catch(e){}}}}
-  }
+  if(!NET.peer||!NET.up)return;
+  const g=(S.phase==="game")+"|"+netFreeCount();
+  if(NET.gsent!==g){NET.gsent=g;FB.gameSet(NET.code,{hostUid:NET.uid,started:S.phase==="game",free:netFreeCount(),ts:Date.now()}).catch(netFail)}
+  const slots=netSlots();
+  for(const id in NET.tokens){if(!slots.some(s=>s.id===+id))continue;
+    const st=netStateFor(+id),o={j:JSON.stringify(st),ts:Date.now()};
+    if(st.role&&NET.photoFor[id]!==st.role.key){const k=st.role.key,u=photoURL(k);
+      if(u&&u.startsWith("data:")){if(NET.small[k]===undefined){NET.small[k]=null;netSmall(k,u).then(()=>{NET.sent={};netSync()});continue}if(NET.small[k]===null)continue;o.photo=NET.small[k]}else o.photo="";
+      NET.photoFor[id]=k}
+    const key=o.j+(o.photo?"P":"");
+    if(NET.sent[id]===key)continue;NET.sent[id]=key;
+    FB.cardPut(NET.code,NET.tokens[id],o).catch(netFail)}
 }
 function netQR(){
   try{if(typeof qrcode!=="function")return"";const q=qrcode(0,"M");q.addData(netLink());q.make();
     return `<div class="qrbox" role="img" aria-label="Code QR à scanner par les joueurs">${q.createSvgTag({cellSize:6,margin:4,scalable:true})}</div><p class="hint" style="text-align:center">Les joueurs scannent ce code avec l'appareil photo de leur téléphone.</p>`}catch(e){return""}}
 function rNet(){
   if(!netOK())return"";
-  if(!NET.peer)return `<section class="card col"><h3>Joueurs sur téléphone</h3><p class="hint">Chaque joueur ouvre un lien sur son téléphone, reçoit sa carte en privé et vote depuis son écran. Rien n'est envoyé à un serveur de jeu : c'est votre téléphone qui sert de relais.</p><div class="row"><button class="btn primary" data-act="net-start">Activer la connexion des joueurs</button></div></section>`;
+  if(!NET.peer)return `<section class="card col"><h3>Joueurs sur téléphone</h3><p class="hint">Chaque joueur ouvre un lien sur son téléphone, reçoit sa carte en privé et vote depuis son écran.</p><div class="row"><button class="btn primary" data-act="net-start">Activer la connexion des joueurs</button></div></section>`;
   const slots=netSlots();
   return `<section class="card col"><h3>Joueurs sur téléphone</h3>
   ${netQR()}<p class="hint" style="text-align:center">Code de la partie</p><div class="netcode">${esc(NET.code)}</div>
   <p class="hint">Les joueurs ouvrent <b>${esc(netLink().replace(/^https?:\/\//,""))}</b> ou saisissent ce code sur la page « joueur ».</p>
   <div class="row"><button class="btn sm" data-act="net-copy">Partager le lien</button></div>
-  <p class="hint">Service d'appairage : <b>${NET.up?"connecté ✓":"connexion…"}</b>${NET.pend?` · appareils en liaison : <b>${NET.pend}</b>`:""}</p>${NET.err?`<p class="warn">${esc(NET.err)}</p>`:""}
+  <p class="hint">Base en ligne : <b>${NET.up?"connectée ✓":"connexion…"}</b></p>${NET.err?`<p class="warn">${esc(NET.err)}</p>`:""}
   <div class="nplist">${slots.map(s=>`<span class="np ${NET.conns[s.id]?"on":""}">${NET.conns[s.id]?"●":"○"} ${esc(s.name)}${NET.seen[s.id]?" ✓":""}${NET.conns[s.id]?` <button class="x" data-act="net-kick" data-id="${s.id}" aria-label="Déconnecter ${esc(s.name)}">×</button>`:""}</span>`).join("")}</div>
   <p class="hint">● connecté · ✓ a vu sa carte. Un joueur qui perd la connexion revient seul en rouvrant la page.</p></section>`}
 
@@ -965,7 +974,7 @@ const H={
   msel:d=>ui(()=>{S.ui.sel=[+d.id]}),
   "v+":d=>ui(()=>addVote(+d.id,1)),
   "v-":d=>ui(()=>addVote(+d.id,-1)),
-  "v-reset":()=>ui(()=>{S.day.votes={};S.day.pv={};S.day.pvLock=false;syncLead()}),
+  "v-reset":()=>ui(()=>{S.day.votes={};S.day.pv={};S.day.pvLock=false;S.day.rid=(S.day.rid||0)+1;syncLead()}),
   "pv-lock":()=>ui(()=>{S.day.pvLock=!S.day.pvLock;syncLead()}),
   "net-start":()=>netStart(),
   "manual-names":()=>ui(()=>{S.ui.manualNames=true}),
@@ -1121,7 +1130,7 @@ function rSetup(){
     body=`<div class="col">${netOK()?`<div class="card col"><h2>Les joueurs se connectent</h2><p class="hint">Chaque joueur scanne le code, saisit son nom et reçoit sa carte plus tard sur son téléphone. Places libres : <b>${free}</b> sur ${S.n}.</p></div>${rNet()}`:""}
     ${netOK()&&!hand?`<button class="btn" data-act="manual-names">Ajouter des joueurs à la main (sans téléphone)</button>`:""}
     ${hand?`<div class="card col"><h2>${netOK()?"Joueurs saisis à la main":"Qui joue ce soir ?"}</h2><p class="hint">${netOK()?"Pour les joueurs qui n'ont pas de téléphone : saisissez leur nom sur une place libre. Les places déjà prises par un téléphone se remplissent seules.":"Saisissez les joueurs de gauche à droite, dans l'ordre où ils sont assis. Vous pourrez ajuster les places à l'étape suivante."}</p>
-    <div class="names">${Array.from({length:S.n},(_,i)=>`<label><span>${i+1}</span><input id="name-${i}" data-name="${i}" value="${esc(S.names[i]||"")}" placeholder="Joueur ${i+1}" ${NET.conns[i]?"disabled":""}></label>`).join("")}</div></div>`:""}
+    <div class="names">${Array.from({length:S.n},(_,i)=>`<label><span>${i+1}</span><input id="name-${i}" data-name="${i}" value="${esc(S.names[i]||"")}" placeholder="Joueur ${i+1}" ${NET.tokens[i]!=null?"disabled":""}></label>`).join("")}</div></div>`:""}
     <div class="foot"><button class="btn" data-act="sprev">Retour</button><button class="btn primary" data-act="snext">Placer les joueurs</button></div></div>`}
   if(st===5){if(S.seats.length!==S.n)S.seats=[...Array(S.n).keys()];
     body=`<div class="col">${rLayoutBar(false)}<div class="tablewrap">${rTable()}</div>
