@@ -423,7 +423,9 @@ const CLAW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3c-1.5 6-.5 
 /* ---------- Photos des cartes (stockées avec l'app, visibles sur tous vos appareils) ---------- */
 let photos={},assetsApi=null,dbApi=null,photoRole=null;
 try{photos=JSON.parse(localStorage.getItem(KEY+"-photos")||"{}")||{}}catch(e){photos={}}
-const photoURL=r=>photos[r]?(String(photos[r]).startsWith("data:")?photos[r]:"/_blob/"+photos[r]):null;
+const STANDALONE=!(window.claude&&window.claude.use);
+const DEFAULT_CARDS=new Set("ancien ange bouc chasseur chevalier chienloup comedien corbeau cupidon enfant flute freres gitane gml idiot infect juge lg loupblanc montreur petitefille renard salvateur sectaire servante soeurs sorciere villageois villvill voleur voyante".split(" "));
+const photoURL=r=>photos[r]?(String(photos[r]).startsWith("data:")?photos[r]:"/_blob/"+photos[r]):(STANDALONE&&DEFAULT_CARDS.has(r)?"cartes/"+r+".jpg":null);
 function initials(n){const w=n.split(/[\s-]+/).filter(x=>!/^(de|des|du|la|le|l'|à|d'|aux)$/i.test(x));return w.length>1?(w[0][0]+w[1][0]).toUpperCase():w[0].slice(0,2)}
 const F='fill="currentColor"',O='fill="currentColor" opacity=".28"';
 const ICONS={

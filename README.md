@@ -15,7 +15,9 @@ Application de maître du jeu, avec une page pour les joueurs.
 
 ## Images des cartes
 
-Les images ne sont pas dans ce dépôt. Le meneur les importe depuis son téléphone (bouton « Importer des images de cartes »). Elles restent enregistrées sur son appareil et sont envoyées aux joueurs pendant la partie.
+Les images du dossier `cartes/` sont affichées par défaut. Pour utiliser d'autres images, le meneur peut les importer depuis son téléphone (bouton « Importer des images de cartes ») : elles restent enregistrées sur son appareil et remplacent celles du dépôt.
+
+Ces illustrations appartiennent à leurs auteurs et à l'éditeur du jeu. Elles sont ici pour un usage privé entre amis.
 
 ## À savoir
 
