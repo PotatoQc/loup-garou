@@ -807,7 +807,9 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 
 
 /* ---------- Joueurs sur téléphone (connexion directe WebRTC, sans serveur de jeu) ---------- */
-const NET={peer:null,code:"",conns:{},tokens:{},sent:{},photoSent:{},seen:{},err:""};
+function netLoadTok(){try{return JSON.parse(localStorage.getItem(KEY+"-nettok")||"{}")}catch(e){return{}}}
+function netSaveTok(){try{localStorage.setItem(KEY+"-nettok",JSON.stringify({tokens:NET.tokens,auto:NET.auto}))}catch(e){}}
+const NET={peer:null,code:"",conns:{},tokens:(netLoadTok().tokens||{}),auto:(netLoadTok().auto||{}),sent:{},photoSent:{},seen:{},err:""};
 const netOK=()=>typeof window.Peer==="function";
 function netSlots(){return S.phase==="game"?S.players.map(p=>({id:p.id,name:p.name})):Array.from({length:S.n},(_,i)=>({id:i,name:(S.names[i]||"").trim()||"Joueur "+(i+1)}))}
 function netLink(){try{return new URL("joueur.html?c="+NET.code,location.href).href}catch(e){return""}}
@@ -827,17 +829,27 @@ function netStart(){
   render();
 }
 function netGone(c){for(const id in NET.conns)if(NET.conns[id]===c){delete NET.conns[id];delete NET.sent[id]}render()}
-function netKick(id){const c=NET.conns[id];delete NET.tokens[id];if(c){try{c.send({t:"kick"});setTimeout(()=>c.close(),200)}catch(e){}}delete NET.conns[id];delete NET.sent[id];render()}
+function netKick(id){const c=NET.conns[id];delete NET.tokens[id];netSaveTok();if(NET.auto[id]&&S.phase!=="game"){S.names[id]="";delete NET.auto[id];save()}if(c){try{c.send({t:"kick"});setTimeout(()=>c.close(),200)}catch(e){}}delete NET.conns[id];delete NET.sent[id];render()}
 function netCopy(){const l=netLink();if(navigator.share){navigator.share({title:"Loup-Garou",text:"Rejoins la partie : code "+NET.code,url:l}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(l).then(()=>toast("Lien copié."))}}
-function netLobby(){const taken=Object.keys(NET.conns).map(Number);return {t:"lobby",code:NET.code,slots:netSlots().map(s=>({...s,taken:taken.includes(s.id)})),started:S.phase==="game"}}
+function netFree(){return Array.from({length:S.n},(_,i)=>i).filter(i=>!(S.names[i]||"").trim()&&!NET.conns[i])}
+function netLobby(){return {t:"lobby",code:NET.code,started:S.phase==="game",free:S.phase==="game"?0:netFree().length}}
 function netMsg(c,m){
   if(!m||typeof m!=="object")return;
   if(m.t==="hello"){try{c.send(netLobby())}catch(e){}return}
+  if(m.t==="join"){const tok=String(m.tok||"").slice(0,64);let name=String(m.name||"").replace(/\s+/g," ").trim().slice(0,20);
+    if(!name){try{c.send({t:"deny",why:"Saisissez votre nom."})}catch(e){}return}
+    const known=Object.keys(NET.tokens).find(k=>NET.tokens[k]===tok);
+    if(known!=null){const id=+known;const old=NET.conns[id];if(old&&old!==c){try{old.close()}catch(e){}}NET.conns[id]=c;c._pid=id;delete NET.sent[id];
+      if(S.phase!=="game"&&NET.auto[id]){S.names[id]=name;save()}render();return}
+    if(S.phase==="game"){try{c.send({t:"deny",why:"La partie a déjà commencé."})}catch(e){}return}
+    const fr=netFree();if(!fr.length){try{c.send({t:"deny",why:"La partie est complète."})}catch(e){}return}
+    const used=netSlots().map(s=>s.name.toLowerCase());let base=name,k=2;while(used.includes(name.toLowerCase()))name=base+" "+k++;
+    const id=fr[0];S.names[id]=name;NET.auto[id]=true;NET.tokens[id]=tok;NET.conns[id]=c;c._pid=id;delete NET.sent[id];netSaveTok();save();render();return}
   if(m.t==="claim"){const id=+m.id,tok=String(m.tok||"").slice(0,64);
     if(!netSlots().some(s=>s.id===id)){try{c.send({t:"deny",why:"Ce joueur n'existe plus."})}catch(e){}return}
     if(NET.tokens[id]&&NET.tokens[id]!==tok){try{c.send({t:"deny",why:"Cette place est déjà prise."})}catch(e){}return}
     const old=NET.conns[id];if(old&&old!==c){try{old.close()}catch(e){}}
-    NET.tokens[id]=tok;NET.conns[id]=c;c._pid=id;delete NET.sent[id];render();return}
+    NET.tokens[id]=tok;NET.conns[id]=c;c._pid=id;delete NET.sent[id];netSaveTok();render();return}
   const id=c._pid;if(id==null||NET.conns[id]!==c)return;
   if(m.t==="seen"){NET.seen[id]=true;render();return}
   if(m.t==="vote"){if(!voteOpenNet())return;const p=P(id),t=P(+m.target);if(!p||!p.alive||p.noVote||!t||!t.alive||S.day.pvLock)return;
@@ -955,6 +967,7 @@ const H={
   "v-reset":()=>ui(()=>{S.day.votes={};S.day.pv={};S.day.pvLock=false;syncLead()}),
   "pv-lock":()=>ui(()=>{S.day.pvLock=!S.day.pvLock;syncLead()}),
   "net-start":()=>netStart(),
+  "manual-names":()=>ui(()=>{S.ui.manualNames=true}),
   "net-copy":()=>netCopy(),
   "net-kick":d=>netKick(+d.id),
   rematch:()=>{hist=[];saveHist();const keep={banned:S.banned||[],n:S.n,counts:S.counts,comedien:S.comedien,custom:S.custom,names:S.players.length?S.players.map(p=>p.name):S.names,layout:S.layout,captainOpt:S.captainOpt,seats:S.seats};S=Object.assign(fresh(),keep,{setupStep:5});if(!S.comedien.length)S.comedien=["voyante","chasseur","salvateur"];save();render()},
@@ -1075,7 +1088,7 @@ function rHeader(){
   :(S.ui.confirm==="new"?`<span class="confirmbar">Tout remettre à zéro ? <button class="btn sm danger" data-act="new-yes">Oui</button><button class="btn sm" data-act="confirm-no">Non</button></span>`:`${STANDALONE?'<button class="btn sm" data-act="mode-reset">Accueil</button>':""}<button class="btn sm" data-act="confirm-new">Réinitialiser</button>`)}</div></header>`;
 }
 function rSetup(){
-  const st=S.setupStep,labels=["Cartes bannies","Joueurs","Personnages","Noms","Disposition"];
+  const st=S.setupStep,labels=["Cartes bannies","Joueurs","Personnages",netOK()?"Connexion":"Noms","Disposition"];
   let body="";
   if(st===1){const bannable=GROUPS.map(([t,c,rs])=>[t,c,rs.filter(r=>!NOBAN.includes(r))]);
     body=`<div class="col"><div class="tally"><span><b class="num">${S.banned.length}</b> carte${S.banned.length>1?"s":""} bannie${S.banned.length>1?"s":""}</span><span class="hint">Touchez une carte pour l'exclure de la partie. Votre choix est gardé pour les prochaines parties.</span>${S.banned.length?`<button class="btn sm" data-act="ban-none">Tout autoriser</button>`:""}</div>
@@ -1101,11 +1114,16 @@ function rSetup(){
         <div class="custom"><input type="text" id="cname" placeholder="Nom du personnage"><select id="ccamp"><option value="village">Village</option><option value="loup">Loups</option><option value="solo">Solitaire</option></select><label class="check"><input type="checkbox" id="cwake"> Se réveille la nuit</label><button class="btn sm" data-act="custom-add">Ajouter</button></div></section>
       ${S.counts.comedien?`<section class="rgroup card"><h3>Les trois cartes du Comédien</h3><p class="hint">Rôles non-loups mis de côté, qu'il pourra jouer une fois chacun.</p><div class="row" style="margin-top:8px">${[0,1,2].map(i=>`<select data-ci="${i}">${allRoles.map(r=>`<option value="${r}" ${S.comedien[i]===r?"selected":""}>${esc(rn(r))}</option>`).join("")}</select>`).join("")}</div></section>`:""}
       <div class="foot"><button class="btn" data-act="sprev">Retour</button><button class="btn primary" data-act="snext" ${okc?"":"disabled"}>Nommer les joueurs</button></div></div>`}
-  if(st===4)body=`<div class="card col"><h2>Qui joue ce soir ?</h2><p class="hint">Saisissez les joueurs de gauche à droite, dans l'ordre où ils sont assis. Vous pourrez ajuster les places à l'étape suivante.</p>
-    <div class="names">${Array.from({length:S.n},(_,i)=>`<label><span>${i+1}</span><input id="name-${i}" data-name="${i}" value="${esc(S.names[i]||"")}" placeholder="Joueur ${i+1}"></label>`).join("")}</div>
-    <div class="foot"><button class="btn" data-act="sprev">Retour</button><button class="btn primary" data-act="snext">Placer les joueurs</button></div></div>`;
+  if(st===4){
+    const hand=!netOK()||S.ui.manualNames;
+    const free=Array.from({length:S.n},(_,i)=>i).filter(i=>!(S.names[i]||"").trim()).length;
+    body=`<div class="col">${netOK()?`<div class="card col"><h2>Les joueurs se connectent</h2><p class="hint">Chaque joueur scanne le code, saisit son nom et reçoit sa carte plus tard sur son téléphone. Places libres : <b>${free}</b> sur ${S.n}.</p></div>${rNet()}`:""}
+    ${netOK()&&!hand?`<button class="btn" data-act="manual-names">Ajouter des joueurs à la main (sans téléphone)</button>`:""}
+    ${hand?`<div class="card col"><h2>${netOK()?"Joueurs saisis à la main":"Qui joue ce soir ?"}</h2><p class="hint">${netOK()?"Pour les joueurs qui n'ont pas de téléphone : saisissez leur nom sur une place libre. Les places déjà prises par un téléphone se remplissent seules.":"Saisissez les joueurs de gauche à droite, dans l'ordre où ils sont assis. Vous pourrez ajuster les places à l'étape suivante."}</p>
+    <div class="names">${Array.from({length:S.n},(_,i)=>`<label><span>${i+1}</span><input id="name-${i}" data-name="${i}" value="${esc(S.names[i]||"")}" placeholder="Joueur ${i+1}" ${NET.conns[i]?"disabled":""}></label>`).join("")}</div></div>`:""}
+    <div class="foot"><button class="btn" data-act="sprev">Retour</button><button class="btn primary" data-act="snext">Placer les joueurs</button></div></div>`}
   if(st===5){if(S.seats.length!==S.n)S.seats=[...Array(S.n).keys()];
-    body=`<div class="col">${rLayoutBar(false)}<div class="tablewrap">${rTable()}</div>${rNet()}
+    body=`<div class="col">${rLayoutBar(false)}<div class="tablewrap">${rTable()}</div>
     <p class="hint">La place 1 est à gauche du meneur, puis on tourne vers la droite. Les voisins servent au Renard, au Montreur d'Ours et au Chevalier${ring()?" (le cercle et le face à face se referment : la dernière place touche la première)":""}.</p>
     <div class="foot"><button class="btn" data-act="sprev">Retour</button><button class="btn primary" data-act="distribute">Distribuer les rôles au hasard</button></div></div>`}
   return `${rHeader()}<div class="setup"><div class="steps">${labels.map((l,i)=>i+1<st?`<button class="done" data-act="goto" data-s="${i+1}">${i+1}. ${l}</button>`:`<span class="${i+1===st?"cur":""}">${i+1}. ${l}</span>`).join("")}</div>${body}</div>`;
@@ -1267,6 +1285,7 @@ function rGame(){
   ${S.ui.detail!=null?rDetail():tab==="journal"?rJournal():tab==="joueurs"?rPlayers():`<div class="col">${rTurn()}</div>`}</aside></div>`;
 }
 function fit(){document.querySelectorAll(".tablewrap").forEach(w=>{const t=w.querySelector(".table");if(!t)return;const W=parseFloat(t.style.minWidth)||t.offsetWidth;t.style.zoom=Math.min(1,Math.max(.5,(w.clientWidth-2)/W))})}
+try{const q=new URLSearchParams(location.search).get("c");if(STANDALONE&&q)location.replace("joueur.html?c="+encodeURIComponent(q))}catch(e){}
 const modeGet=()=>{try{return sessionStorage.getItem("lg-mode")}catch(e){return"gm"}};
 function rLanding(){return `<div class="landing"><div><h1>Grimoire du Meneur</h1><small class="hint">Loups-Garous de Thiercelieux · Le Pacte</small></div>
   <p>Qui êtes-vous ?</p>

@@ -17,6 +17,7 @@ button,input{font:inherit;color:inherit}
 button{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:52px;text-align:left}
 button.primary{background:var(--moon);color:#1c170a;border-color:var(--moon);font-weight:700;text-align:center}
 button:disabled{opacity:.45}
+input.nm{font-size:22px;letter-spacing:0;text-transform:none}
 input{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;font-size:28px;letter-spacing:.2em;text-transform:uppercase;width:100%}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.top .me{color:var(--muted);font-size:16px}
 .pill{border:1px solid var(--moon);color:var(--moon);border-radius:999px;padding:3px 12px;font-size:15px}
@@ -45,25 +46,26 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let code=(new URLSearchParams(location.search).get("c")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let tok=ls.get("lg-tok");if(!tok){tok=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);ls.set("lg-tok",tok)}
-let V={step:code?"connect":"code",conn:null,peer:null,lobby:null,st:null,photo:null,reveal:false,msg:"",retry:null,mine:ls.get("lg-claim-"+code)};
+let V={step:code?"connect":"code",conn:null,peer:null,lobby:null,st:null,photo:null,reveal:false,msg:"",retry:null,mine:ls.get("lg-joined-"+code)};
 let lastKey="";
 function connect(){
   clearTimeout(V.retry);V.step=V.st?"play":"connect";V.msg="";draw();
   try{if(V.conn)V.conn.close()}catch(e){}
   if(!V.peer||V.peer.destroyed){V.peer=new Peer(window.LG_PEER||{});V.peer.on("error",e=>{V.msg=e&&e.type==="peer-unavailable"?"Partie introuvable. Vérifiez le code.":"Connexion impossible ("+(e&&e.type||"?")+").";if(!V.st)V.step="code";draw();again()})}
   const go=()=>{const c=V.peer.connect("lgm-"+code,{reliable:true});V.conn=c;
-    c.on("open",()=>{c.send({t:"hello"});if(V.mine!=null)c.send({t:"claim",id:+V.mine,tok})});
+    c.on("open",()=>{c.send({t:"hello"});if(V.mine)c.send({t:"join",name:ls.get("lg-name")||"Joueur",tok})});
     c.on("data",onMsg);c.on("close",()=>{V.conn=null;if(V.st){V.msg="Connexion perdue, reconnexion…";draw()}again()});c.on("error",()=>again())};
   if(V.peer.open)go();else V.peer.once("open",go)
 }
 function again(){clearTimeout(V.retry);V.retry=setTimeout(()=>{if(code&&(!V.conn||!V.conn.open))connect()},3000)}
 function onMsg(m){if(!m)return;
-  if(m.t==="lobby"){V.lobby=m;if(!V.st&&V.mine==null)V.step="pick";draw()}
+  if(m.t==="lobby"){V.lobby=m;if(!V.st&&V.mine==null)V.step="name";draw()}
   else if(m.t==="state"){V.st=m;V.step="play";V.msg="";const k=m.role?m.role.key:"";if(k!==lastKey){lastKey=k;V.reveal=false;V.photo=null}draw()}
   else if(m.t==="photo"){V.photo=m.data;draw()}
-  else if(m.t==="deny"){V.mine=null;ls.del("lg-claim-"+code);V.msg=m.why||"Refusé.";V.step="pick";try{V.conn.send({t:"hello"})}catch(e){}draw()}
-  else if(m.t==="kick"){V.mine=null;V.st=null;ls.del("lg-claim-"+code);V.step="pick";V.msg="Le meneur vous a déconnecté.";draw()}
+  else if(m.t==="deny"){V.mine=null;V.st=null;ls.del("lg-joined-"+code);V.msg=m.why||"Refusé.";V.step="name";try{V.conn.send({t:"hello"})}catch(e){}draw()}
+  else if(m.t==="kick"){V.mine=null;V.st=null;ls.del("lg-joined-"+code);V.step="name";V.msg="Le meneur vous a déconnecté.";draw()}
 }
+function joinName(){const el=document.getElementById("pname"),name=(el?el.value:"").trim();if(!name){V.msg="Saisissez votre nom.";draw();return}ls.set("lg-name",name);ls.set("lg-joined-"+code,"1");V.mine="1";V.msg="";V.step="connect";draw();try{V.conn.send({t:"join",name,tok})}catch(e){}}
 function claim(id){V.mine=id;ls.set("lg-claim-"+code,id);try{V.conn.send({t:"claim",id,tok})}catch(e){}V.step="play";draw()}
 function send(m){try{V.conn&&V.conn.open&&V.conn.send(m)}catch(e){}}
 function vote(id){send({t:"vote",target:id})}
@@ -72,7 +74,7 @@ function draw(){
   if(V.msg)h+=`<p class="err">${esc(V.msg)}</p>`;
   if(s==="code")h+=`<div class="card"><p>Entrez le code affiché par le meneur.</p><input id="code" value="${esc(code)}" maxlength="5" autocomplete="off" autocapitalize="characters" inputmode="text" aria-label="Code de la partie"><button class="primary" data-a="join">Rejoindre</button></div>`;
   else if(s==="connect")h+=`<div class="card"><p>Connexion à la partie <b>${esc(code)}</b>…</p><p class="hint">Si rien ne se passe, vérifiez que le meneur a activé la connexion des joueurs.</p><button data-a="change">Changer de code</button></div>`;
-  else if(s==="pick"){const sl=(V.lobby&&V.lobby.slots)||[];h+=`<div class="card"><p>Qui êtes-vous ?</p><div class="slots">${sl.map(x=>`<button data-a="claim" data-id="${x.id}" ${x.taken?"disabled":""}>${esc(x.name)}${x.taken?" (déjà pris)":""}</button>`).join("")||'<p class="hint">En attente de la liste des joueurs…</p>'}</div></div>`}
+  else if(s==="name"){const lb=V.lobby||{};h+=`<div class="card"><p>Quel est votre nom ?</p><input id="pname" class="nm" value="${esc(ls.get("lg-name")||"")}" maxlength="20" autocomplete="off" aria-label="Votre nom"><button class="primary" data-a="joinname" ${lb.started||lb.free===0?"disabled":""}>Rejoindre la partie</button>${lb.started?'<p class="hint">La partie a déjà commencé.</p>':lb.free===0?'<p class="hint">La partie est complète.</p>':""}</div>`}
   else if(s==="play"&&V.st){const st=V.st;h+=`<p class="hint">${esc(st.name)}${st.captain?" · ★ Capitaine":""}</p>`;
     if(!st.started)h+=`<div class="card"><p>Vous êtes connecté·e, <b>${esc(st.name)}</b>.</p><p class="hint">La partie va commencer. Gardez cet écran ouvert.</p></div>`;
     else{const r=st.role;
@@ -84,13 +86,13 @@ function draw(){
       else if(st.vote&&st.noVote&&st.alive)h+=`<div class="card"><p>Vous ne votez plus.</p></div>`;
       if(st.dead&&st.dead.length)h+=`<p class="hint">Morts : ${st.dead.map(esc).join(", ")}</p>`}}
   else h+=`<div class="card"><p>Chargement…</p></div>`;
-  const key=h;if(key===lastDraw)return;lastDraw=key;const ci=document.getElementById("code");const had=ci&&document.activeElement===ci;$.innerHTML=h;if(had)document.getElementById("code").focus();
+  const key=h;if(key===lastDraw)return;lastDraw=key;const act=document.activeElement&&document.activeElement.id,val=act?document.activeElement.value:null;$.innerHTML=h;if(act){const n=document.getElementById(act);if(n){n.value=val;n.focus()}}
 }
 let lastDraw="";
 $.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
-  if(a==="join"){const c=document.getElementById("code").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length<4){V.msg="Code trop court.";draw();return}code=c;V.mine=ls.get("lg-claim-"+code);V.step="connect";connect()}
+  if(a==="join"){const c=document.getElementById("code").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length<4){V.msg="Code trop court.";draw();return}code=c;V.mine=ls.get("lg-joined-"+code);V.step="connect";connect()}
   else if(a==="change"){clearTimeout(V.retry);try{V.conn&&V.conn.close()}catch(e){}code="";V.step="code";V.msg="";lastDraw="";draw()}
-  else if(a==="claim")claim(+b.dataset.id);
+  else if(a==="joinname")joinName();
   else if(a==="reveal"){V.reveal=true;send({t:"seen"});draw()}
   else if(a==="hide"){V.reveal=false;draw()}
   else if(a==="vote")vote(+b.dataset.id)});
