@@ -41,6 +41,7 @@ input{background:var(--surface2);border:1px solid var(--line);border-radius:12px
 <main id="app"></main>
 <script src="peerjs.min.js"></script>
 <script>
+const ICE={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turns:openrelay.metered.ca:443"],username:"openrelayproject",credential:"openrelayproject"}],sdpSemantics:"unified-plan"}};
 const $=document.getElementById("app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let code=(new URLSearchParams(location.search).get("c")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
@@ -51,9 +52,11 @@ let lastKey="";
 function connect(){
   clearTimeout(V.retry);V.step=V.st?"play":"connect";V.msg="";draw();
   try{if(V.conn)V.conn.close()}catch(e){}
-  if(!V.peer||V.peer.destroyed){V.peer=new Peer(window.LG_PEER||{});V.peer.on("error",e=>{V.msg=e&&e.type==="peer-unavailable"?"Partie introuvable. Vérifiez le code.":"Connexion impossible ("+(e&&e.type||"?")+").";if(!V.st)V.step="code";draw();again()})}
-  const go=()=>{const c=V.peer.connect("lgm-"+code,{reliable:true});V.conn=c;
-    c.on("open",()=>{c.send({t:"hello"});if(V.mine)c.send({t:"join",name:ls.get("lg-name")||"Joueur",tok})});
+  if(!V.peer||V.peer.destroyed){V.peer=new Peer(window.LG_PEER||ICE);V.peer.on("error",e=>{V.msg=e&&e.type==="peer-unavailable"?"Partie introuvable. Vérifiez le code.":"Connexion impossible ("+(e&&e.type||"?")+").";if(!V.st)V.step="code";draw();again()})}
+  const go=()=>{V.stat="Service joint. Recherche du meneur…";draw();const c=V.peer.connect("lgm-"+code,{reliable:true});V.conn=c;V.t0=Date.now();
+    clearInterval(V.iv);V.iv=setInterval(()=>{if(c.open||V.conn!==c){clearInterval(V.iv);return}const s=(c.peerConnection&&c.peerConnection.iceConnectionState)||"…",d=Math.round((Date.now()-V.t0)/1000);
+      V.stat="Liaison en cours ("+s+", "+d+" s)";if(d>=15){V.msg="La liaison avec le meneur n'aboutit pas. Vérifiez que vous êtes sur le même Wi‑Fi que lui, désactivez un éventuel VPN, ou réessayez.";try{c.close()}catch(e){}clearInterval(V.iv);again()}draw()},1000);
+    c.on("open",()=>{V.stat="Liaison établie.";clearInterval(V.iv);c.send({t:"hello"});if(V.mine)c.send({t:"join",name:ls.get("lg-name")||"Joueur",tok})});
     c.on("data",onMsg);c.on("close",()=>{V.conn=null;if(V.st){V.msg="Connexion perdue, reconnexion…";draw()}again()});c.on("error",()=>again())};
   if(V.peer.open)go();else V.peer.once("open",go)
 }
@@ -73,7 +76,7 @@ function draw(){
   const s=V.step;let h=`<div class="top"><h1>Loup-Garou</h1>${V.st&&V.st.cycle?`<span class="pill">${esc(V.st.cycle)}</span>`:""}</div>`;
   if(V.msg)h+=`<p class="err">${esc(V.msg)}</p>`;
   if(s==="code")h+=`<div class="card"><p>Entrez le code affiché par le meneur.</p><input id="code" value="${esc(code)}" maxlength="5" autocomplete="off" autocapitalize="characters" inputmode="text" aria-label="Code de la partie"><button class="primary" data-a="join">Rejoindre</button></div>`;
-  else if(s==="connect")h+=`<div class="card"><p>Connexion à la partie <b>${esc(code)}</b>…</p><p class="hint">Si rien ne se passe, vérifiez que le meneur a activé la connexion des joueurs.</p><button data-a="change">Changer de code</button></div>`;
+  else if(s==="connect")h+=`<div class="card"><p>Connexion à la partie <b>${esc(code)}</b>…</p><p class="hint">${esc(V.stat||"")}</p><p class="hint">Si rien ne se passe, vérifiez que le meneur a l'écran ouvert sur l'étape « Connexion ».</p><button data-a="change">Changer de code</button></div>`;
   else if(s==="name"){const lb=V.lobby||{};h+=`<div class="card"><p>Quel est votre nom ?</p><input id="pname" class="nm" value="${esc(ls.get("lg-name")||"")}" maxlength="20" autocomplete="off" aria-label="Votre nom"><button class="primary" data-a="joinname" ${lb.started||lb.free===0?"disabled":""}>Rejoindre la partie</button>${lb.started?'<p class="hint">La partie a déjà commencé.</p>':lb.free===0?'<p class="hint">La partie est complète.</p>':""}</div>`}
   else if(s==="play"&&V.st){const st=V.st;h+=`<p class="hint">${esc(st.name)}${st.captain?" · ★ Capitaine":""}</p>`;
     if(!st.started)h+=`<div class="card"><p>Vous êtes connecté·e, <b>${esc(st.name)}</b>.</p><p class="hint">La partie va commencer. Gardez cet écran ouvert.</p></div>`;

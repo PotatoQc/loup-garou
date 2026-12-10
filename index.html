@@ -814,16 +814,17 @@ const netOK=()=>typeof window.Peer==="function";
 function netSlots(){return S.phase==="game"?S.players.map(p=>({id:p.id,name:p.name})):Array.from({length:S.n},(_,i)=>({id:i,name:(S.names[i]||"").trim()||"Joueur "+(i+1)}))}
 function netLink(){try{return new URL("joueur.html?c="+NET.code,location.href).href}catch(e){return""}}
 function netCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ",d="23456789";let s="";for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s+d[Math.floor(Math.random()*d.length)]}
+const NET_ICE={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turns:openrelay.metered.ca:443"],username:"openrelayproject",credential:"openrelayproject"}],sdpSemantics:"unified-plan"}};
 function netStart(){
   if(!netOK()){toast("La connexion des joueurs n'est pas disponible sur cette page.");return}
   if(NET.peer)return;
   let code="";try{code=localStorage.getItem(KEY+"-netcode")||""}catch(e){}
   if(!code){code=netCode();try{localStorage.setItem(KEY+"-netcode",code)}catch(e){}}
   NET.code=code;NET.err="";
-  const p=new Peer("lgm-"+code,window.LG_PEER||{});NET.peer=p;
-  p.on("open",()=>{NET.err="";render()});
-  p.on("connection",c=>{c.on("data",m=>netMsg(c,m));c.on("close",()=>netGone(c));c.on("error",()=>netGone(c))});
-  p.on("disconnected",()=>{try{p.reconnect()}catch(e){}});
+  const p=new Peer("lgm-"+code,window.LG_PEER||NET_ICE);NET.peer=p;NET.up=false;
+  p.on("open",()=>{NET.err="";NET.up=true;render()});
+  p.on("connection",c=>{NET.pend=(NET.pend||0)+1;c.on("data",m=>netMsg(c,m));c.on("close",()=>{NET.pend=Math.max(0,(NET.pend||1)-1);netGone(c)});c.on("error",()=>netGone(c));render()});
+  p.on("disconnected",()=>{NET.up=false;render();try{p.reconnect()}catch(e){}});
   p.on("error",e=>{if(e&&e.type==="unavailable-id"){try{localStorage.removeItem(KEY+"-netcode")}catch(_){}try{p.destroy()}catch(_){}NET.peer=null;netStart();return}
     NET.err=e&&e.type==="network"?"Connexion au service d'appairage impossible.":"Erreur de connexion ("+(e&&e.type||"?")+").";render()});
   render();
@@ -889,7 +890,7 @@ function rNet(){
   ${netQR()}<p class="hint" style="text-align:center">Code de la partie</p><div class="netcode">${esc(NET.code)}</div>
   <p class="hint">Les joueurs ouvrent <b>${esc(netLink().replace(/^https?:\/\//,""))}</b> ou saisissent ce code sur la page « joueur ».</p>
   <div class="row"><button class="btn sm" data-act="net-copy">Partager le lien</button></div>
-  ${NET.err?`<p class="warn">${esc(NET.err)}</p>`:""}
+  <p class="hint">Service d'appairage : <b>${NET.up?"connecté ✓":"connexion…"}</b>${NET.pend?` · appareils en liaison : <b>${NET.pend}</b>`:""}</p>${NET.err?`<p class="warn">${esc(NET.err)}</p>`:""}
   <div class="nplist">${slots.map(s=>`<span class="np ${NET.conns[s.id]?"on":""}">${NET.conns[s.id]?"●":"○"} ${esc(s.name)}${NET.seen[s.id]?" ✓":""}${NET.conns[s.id]?` <button class="x" data-act="net-kick" data-id="${s.id}" aria-label="Déconnecter ${esc(s.name)}">×</button>`:""}</span>`).join("")}</div>
   <p class="hint">● connecté · ✓ a vu sa carte. Un joueur qui perd la connexion revient seul en rouvrant la page.</p></section>`}
 
