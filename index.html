@@ -939,8 +939,8 @@ function netAct(id){
   if(k==="loups"){const W=hs,wv=(ph&&ph.wv)||{};
     return{key,k:"wolves",title:st.title,text:"Mettez-vous d'accord en silence, puis touchez votre victime.",cands:candsOf(q=>q.alive&&!isWolf(q)),none:"Aucune victime",mine:wv[id]??null,votes:W.map(w=>({name:w.name,to:wv[w.id]==null?null:wv[w.id]<0?"Aucune":nm(wv[w.id])}))}}
   if(k==="sorciere"){const N=S.N,v=N.victim,cl=S.potions.life&&v!=null&&!N.infected;
-    return{key,k:"witch",title:st.title,victim:v!=null&&!N.infected?nm(v):null,canLife:!!cl,canKill:!!S.potions.death,cands:candsOf(q=>q.alive),life:mine?!!ph.life:false,sel:mine?ph.sel:null}}
-  if(st.kind==="pick")return{key,k:"pick",title:st.title,text:phoneText(st),min:val(st.min),max:val(st.max),none:st.none||null,cands:candsOf(st.filter),sel:mine?ph.sel:null};
+    return{key,k:"witch",title:st.title,victim:v!=null&&!N.infected?nm(v):null,canLife:!!cl,canKill:!!S.potions.death,cands:candsOf(q=>q.alive),life:mine?!!ph.life:false,sel:mine?ph.sel:null,min:0,max:1,isNone:!!(mine&&ph.none)}}
+  if(st.kind==="pick")return{key,k:"pick",title:st.title,text:phoneText(st),min:val(st.min),max:val(st.max),none:st.none||(val(st.min)===0?"Ne rien faire":null),cands:candsOf(st.filter),sel:mine?ph.sel:null,isNone:!!(mine&&ph.none)};
   if(st.kind==="choice")return{key,k:"choice",title:st.title,text:phoneText(st),choices:st.choices().map(c=>c.l),mine:mine&&ph.i!=null?ph.i:null};
   if(st.kind==="info"&&hs.length>1)return{key,k:"info",title:st.title,text:"Réveillez-vous et reconnaissez-vous en silence.",names:hs.filter(h=>h.id!==id).map(h=>h.name)};
   return null}
@@ -952,8 +952,9 @@ function netActs(map){
   for(const tok of Object.keys(map)){const d=map[tok]||{},id=tokId(tok);if(id==null)continue;
     if(NET.aseen[id]===d.ts)continue;const a=netAct(id);if(!a||a.key!==d.key){continue}NET.aseen[id]=d.ts;
     const sel=String(d.sel||"").split(",").filter(x=>x!=="").map(Number),ids=a.cands?a.cands.map(c=>c.id):[];
-    if(a.k==="pick"){if(sel.some(s=>!ids.includes(s))||new Set(sel).size!==sel.length||sel.length>a.max||sel.length<a.min)continue;S.ui.sel=sel;phSet({who:id,sel});ch=true}
-    else if(a.k==="witch"){const life=!!d.life&&a.canLife,s=sel.filter(x=>ids.includes(x)).slice(0,a.canKill?1:0);S.ui.life=life;S.ui.sel=s;phSet({who:id,sel:s,life});ch=true}
+    if(d.none&&(a.k==="witch"||(a.k==="pick"&&a.none))){S.ui.sel=[];if(a.k==="witch")S.ui.life=false;phSet({who:id,sel:[],life:false,none:true});ch=true;continue}
+    if(a.k==="pick"){if(sel.some(s=>!ids.includes(s))||new Set(sel).size!==sel.length||sel.length>a.max||sel.length<a.min)continue;S.ui.sel=sel;phSet({who:id,sel,none:false});ch=true}
+    else if(a.k==="witch"){const life=!!d.life&&a.canLife,s=sel.filter(x=>ids.includes(x)).slice(0,a.canKill?1:0);S.ui.life=life;S.ui.sel=s;phSet({who:id,sel:s,life,none:false});ch=true}
     else if(a.k==="wolves"){const t=sel.length?sel[0]:-1;if(t>=0&&!ids.includes(t))continue;const ph=phOK()||(phSet({}),S.ph);ph.wv=ph.wv||{};ph.wv[id]=t;
       const W=stepHolders(STEP(curStep())),vs=W.map(w=>ph.wv[w.id]);
       if(vs.every(v=>v!=null)){const c={};vs.forEach(v=>c[v]=(c[v]||0)+1);const m=Math.max(...Object.values(c)),top=Object.keys(c).filter(k=>c[k]===m);
@@ -975,6 +976,7 @@ function phoneBanner(){
   if(!ph||ph.who==null)return `<div class="phb">📱 En attente du téléphone de <b>${who.map(p=>esc(p.name)).join(", ")}</b>…</div>`;
   const st=k?STEP(k):null;
   if(st&&st.kind==="choice"&&ph.i!=null){const c=st.choices()[ph.i];return `<div class="phb">📱 <b>${esc(P(ph.who).name)}</b> a choisi : « ${esc(c.l)} » <button class="btn sm primary" data-act="choice" data-i="${ph.i}">Valider ce choix</button></div>`}
+  if(ph.none)return `<div class="phb">📱 <b>${esc(P(ph.who).name)}</b> a choisi de <b>ne rien faire</b>. <button class="btn sm primary" data-act="pick-none">Valider : ne rien faire</button></div>`;
   return `<div class="phb">📱 <b>${esc(P(ph.who).name)}</b> a répondu ✓ La sélection est reportée ci-dessous.</div>`}
 
 const H={
@@ -997,7 +999,7 @@ const H={
   open:d=>ui(()=>S.ui.detail=+d.id),
   distribute:()=>act(distribute),
   "pick-ok":()=>act(()=>{const sel=S.ui.sel.slice();S.ui.sel=[];doConfirm(sel)}),
-  "pick-none":()=>act(()=>{S.ui.sel=[];doConfirm([])}),
+  "pick-none":()=>act(()=>{S.ui.sel=[];S.ui.life=false;doConfirm([])}),
   "info-next":()=>act(()=>{if(isDummy(curStep())){log(`${STEP(curStep()).title} : appel à blanc.`);next()}else doConfirm()}),
   choice:d=>act(()=>{const st=STEP(curStep());doConfirm(st.choices()[+d.i].v)}),
   "voy-card":d=>ui(()=>{S.result=voyFull(+d.id,"card")}),
@@ -1242,7 +1244,7 @@ function pickUI(min,max,none,okLabel,okAct="pick-ok",noneAct="pick-none"){
   const s=S.ui.sel,ok=s.length>=min&&s.length<=max;
   return `<div class="col"><p class="hint">${max===0?"":min===max?`Choisissez ${min} joueur${min>1?"s":""}, ici ou sur la table.`:`Choisissez jusqu'à ${max} joueur${max>1?"s":""}, ici ou sur la table.`}</p>
   ${eligChips()}
-  <div class="row"><button class="btn primary" data-act="${okAct}" ${ok?"":"disabled"}>${okLabel||"Valider"}</button>${none?`<button class="btn" data-act="${noneAct}">${none}</button>`:""}</div></div>`;
+  <div class="row"><button class="btn primary" data-act="${okAct}" ${ok?"":"disabled"}>${okLabel||"Valider"}</button>${none?`<button class="btn ${phOK()&&phOK().none?"primary on":""}" data-act="${noneAct}">${phOK()&&phOK().none?"✓ ":""}${none}</button>`:""}</div></div>`;
 }
 function witchRender(){
   const N=S.N,v=N.victim;let h="";
@@ -1253,7 +1255,7 @@ function witchRender(){
   h+=`<div class="row"><button class="btn ${S.ui.life?"on":""}" data-act="witch-life" ${canLife?"":"disabled"}>${S.potions.life?(S.ui.life?"Potion de vie : utilisée":"Utiliser la potion de vie"):"Potion de vie déjà bue"}</button></div>`;
   if(canLife)h+=`<p>Potion de vie : touchez la victime marquée <span class="claw inline">${CLAW}</span> pour la soigner (elle s'entoure de vert).</p>`;
   h+=S.potions.death?`<p>Potion de mort : touchez un autre joueur, ou validez sans cible.</p>`:`<p class="hint">Potion de mort déjà utilisée.</p>`;
-  return h+pickUI(0,S.potions.death?1:0,null,"Valider les choix de la Sorcière");
+  return h+pickUI(0,S.potions.death?1:0,"La Sorcière ne fait rien","Valider les choix de la Sorcière");
 }
 const THUMB=(up)=>`<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor" aria-hidden="true" style="${up?"":"transform:rotate(180deg)"}"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>`;
 function voyChoice(id){const t=P(id);

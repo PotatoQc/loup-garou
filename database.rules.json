@@ -67,6 +67,7 @@
             "key": { ".validate": "newData.isString() && newData.val().length <= 64" },
             "sel": { ".validate": "newData.isString() && newData.val().length <= 40" },
             "life": { ".validate": "newData.isBoolean()" },
+            "none": { ".validate": "newData.isBoolean()" },
             "i": { ".validate": "newData.isNumber()" },
             "ts": { ".validate": "newData.isNumber()" },
             "$other": { ".validate": false }

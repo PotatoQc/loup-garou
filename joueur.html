@@ -71,7 +71,7 @@ function start(){
       draw()}));
     V.un.push(FB.joinOn(code,tok,d=>{if(d){V.seenJoin=true}else if(V.seenJoin){V.seenJoin=false;V.joined=false;V.st=null;ls.del("lg-joined-"+code);V.step="name";V.msg="Le meneur vous a retiré de la partie.";draw()}}));
     V.un.push(FB.cardOn(code,tok,d=>{if(!d||!d.j)return;try{V.st=JSON.parse(d.j)}catch(e){return}
-      const a=V.st.act;if(a&&a.key!==V.akey){V.akey=a.key;V.sel=(a.sel||[]).slice();V.life=!!a.life;V.sent=a.sel!=null||a.mine!=null}else if(!a)V.akey=null;
+      const a=V.st.act;if(a&&a.key!==V.akey){V.akey=a.key;V.sel=(a.sel||[]).slice();V.life=!!a.life;V.sent=a.sel!=null||a.mine!=null;V.none=!!a.isNone}else if(!a)V.akey=null;
       if(d.photo!==undefined){V.photo=d.photo||null}
       const k=V.st.role?V.st.role.key:"";if(k!==V.lastKey){V.lastKey=k;V.reveal=false}
       V.joined=true;V.trying=false;ls.set("lg-joined-"+code,"1");V.step="play";V.msg="";draw()}));
@@ -96,14 +96,14 @@ function joinName2(name){
   setTimeout(()=>{if(V.joined&&!V.st&&V.game&&(V.game.started||V.game.free===0)){V.msg=V.game.started?"La partie a déjà commencé.":"La partie est complète.";V.joined=false;ls.del("lg-joined-"+code);V.step="name";FB.joinDel(code,tok).catch(()=>{});draw()}},6000);
 }
 function sendAct(o){const a=V.st&&V.st.act;if(!a)return;FB.actPut(code,tok,{key:a.key,ts:Date.now(),...o}).then(()=>{V.sent=true;draw()}).catch(e=>{V.msg=errText(e);draw()})}
-function tog(id){const a=V.st.act;V.sel=V.sel||[];const i=V.sel.indexOf(id);if(i>=0)V.sel.splice(i,1);else{if(a.max===1)V.sel=[id];else if(V.sel.length<a.max)V.sel.push(id)}V.sent=false;draw()}
+function tog(id){const a=V.st.act;V.none=false;V.sel=V.sel||[];const i=V.sel.indexOf(id);if(i>=0)V.sel.splice(i,1);else{if(a.max===1)V.sel=[id];else if(V.sel.length<a.max)V.sel.push(id)}V.sent=false;draw()}
 function actHTML(a){
   const btn=(c,on,act,extra="")=>`<button class="${on?"sel":""}" data-a="${act}" data-id="${c.id}">${on?"✓ ":""}${esc(c.name)}</button>`;
   const sel=V.sel||[];
   if(a.k==="pick"){const ok=sel.length>=a.min&&sel.length<=a.max;
-    return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text||"")}</p><div class="cands">${a.cands.map(c=>btn(c,sel.includes(c.id),"atog")).join("")}</div><button class="primary" data-a="asend" ${ok?"":"disabled"}>${V.sent?"Choix envoyé ✓ (modifier)":"Valider"}</button>${a.none?`<button data-a="anone">${esc(a.none)}</button>`:""}</div>`}
+    return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text||"")}</p><div class="cands">${a.cands.map(c=>btn(c,sel.includes(c.id),"atog")).join("")}</div><button class="primary" data-a="asend" ${ok?"":"disabled"}>${V.sent&&!V.none&&!a.isNone?"Choix envoyé ✓ (modifier)":"Valider"}</button>${a.none?`<button class="${V.none||a.isNone?"sel":""}" data-a="anone">${V.none||a.isNone?"✓ ":""}${esc(a.none)}</button>`:""}</div>`}
   if(a.k==="wolves")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text)}</p><div class="cands">${a.cands.map(c=>btn(c,a.mine===c.id,"awolf")).join("")}<button class="${a.mine===-1?"sel":""}" data-a="awolf" data-id="-1">${a.mine===-1?"✓ ":""}${esc(a.none)}</button></div><div class="rev">${a.votes.map(v=>`<span>${esc(v.name)} → ${v.to==null?"…":esc(v.to)}</span>`).join("")}</div></div>`;
-  if(a.k==="witch")return `<div class="card act"><b>${esc(a.title)}</b>${a.victim?`<p class="victim">🐾 Victime des loups : <b>${esc(a.victim)}</b></p>`:'<p class="hint">Aucune victime à montrer cette nuit.</p>'}${a.canLife?`<button class="${V.life?"sel":""}" data-a="alife">${V.life?"✓ ":""}Sauver ${esc(a.victim)} (potion de vie)</button>`:'<p class="hint">Pas de potion de vie utilisable.</p>'}${a.canKill?`<p class="hint">Potion de mort : désignez un joueur, ou personne.</p><div class="cands">${a.cands.map(c=>btn(c,sel.includes(c.id),"atog")).join("")}</div>`:'<p class="hint">Plus de potion de mort.</p>'}<button class="primary" data-a="asend">${V.sent?"Choix envoyé ✓ (modifier)":"Valider mes choix"}</button></div>`;
+  if(a.k==="witch")return `<div class="card act"><b>${esc(a.title)}</b>${a.victim?`<p class="victim">🐾 Victime des loups : <b>${esc(a.victim)}</b></p>`:'<p class="hint">Aucune victime à montrer cette nuit.</p>'}${a.canLife?`<button class="${V.life?"sel":""}" data-a="alife">${V.life?"✓ ":""}Sauver ${esc(a.victim)} (potion de vie)</button>`:'<p class="hint">Pas de potion de vie utilisable.</p>'}${a.canKill?`<p class="hint">Potion de mort : désignez un joueur, ou personne.</p><div class="cands">${a.cands.map(c=>btn(c,sel.includes(c.id),"atog")).join("")}</div>`:'<p class="hint">Plus de potion de mort.</p>'}<button class="primary" data-a="asend">${V.sent&&!V.none&&!a.isNone?"Choix envoyé ✓ (modifier)":"Valider mes choix"}</button><button class="${V.none||a.isNone?"sel":""}" data-a="awnone">${V.none||a.isNone?"✓ ":""}Ne rien faire cette nuit</button></div>`;
   if(a.k==="choice")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text||"")}</p><div class="cands">${a.choices.map((l,i)=>`<button class="${a.mine===i?"sel":""}" data-a="achoice" data-i="${i}">${a.mine===i?"✓ ":""}${esc(l)}</button>`).join("")}</div></div>`;
   if(a.k==="info")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text)}</p><p>Avec vous : <b>${a.names.map(esc).join(", ")}</b></p></div>`;
   if(a.k==="res"){if(a.type==="card")return `<div class="card act"><b>${esc(a.name)} est…</b><div class="cardbox"><span class="initial">${esc((a.rn||"?").charAt(0))}</span><img src="cartes/${encodeURIComponent(a.role)}.jpg" alt="" onerror="this.remove()"></div><h2 class="rname">${esc(a.rn)}</h2></div>`;
@@ -138,10 +138,11 @@ $.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.dis
   else if(a==="change"){V.un.forEach(f=>{try{f()}catch(e){}});V.un=[];clearInterval(hb);ls.del("lg-code");code="";V.st=null;V.step="code";V.msg="";lastDraw="";draw()}
   else if(a==="joinname")joinName();
   else if(a==="atog")tog(+b.dataset.id);
-  else if(a==="asend")sendAct({sel:(V.sel||[]).join(","),life:!!V.life});
-  else if(a==="anone"){V.sel=[];sendAct({sel:""})}
+  else if(a==="asend"){V.none=false;sendAct({sel:(V.sel||[]).join(","),life:!!V.life})}
+  else if(a==="anone"){V.sel=[];V.none=true;sendAct({sel:"",none:true})}
+  else if(a==="awnone"){V.sel=[];V.life=false;V.none=true;sendAct({sel:"",life:false,none:true})}
   else if(a==="awolf")sendAct({sel:+b.dataset.id<0?"":String(b.dataset.id)});
-  else if(a==="alife"){V.life=!V.life;V.sent=false;draw()}
+  else if(a==="alife"){V.life=!V.life;V.none=false;V.sent=false;draw()}
   else if(a==="achoice")sendAct({i:+b.dataset.i});
   else if(a==="reveal"){V.reveal=true;FB.joinPut(code,tok,{seen:true,ts:Date.now()}).catch(()=>{});draw()}
   else if(a==="hide"){V.reveal=false;draw()}
