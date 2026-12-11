@@ -67,21 +67,32 @@ function start(){
   FB.ready.then(()=>{V.stat="Recherche de la partie…";draw();
     V.un.push(FB.gameOn(code,g=>{V.game=g;
       if(!g){if(!V.st){V.step="code";V.msg="Partie introuvable. Vérifiez le code.";V.joined=false;ls.del("lg-code")}}
-      else{V.msg=V.msg==="Partie introuvable. Vérifiez le code."?"":V.msg;if(!V.st)V.step=V.joined?"connect":"name"}
+      else{V.msg=V.msg==="Partie introuvable. Vérifiez le code."?"":V.msg;if(!V.st)V.step=(V.joined||V.trying)?"connect":"name"}
       draw()}));
     V.un.push(FB.joinOn(code,tok,d=>{if(d){V.seenJoin=true}else if(V.seenJoin){V.seenJoin=false;V.joined=false;V.st=null;ls.del("lg-joined-"+code);V.step="name";V.msg="Le meneur vous a retiré de la partie.";draw()}}));
     V.un.push(FB.cardOn(code,tok,d=>{if(!d||!d.j)return;try{V.st=JSON.parse(d.j)}catch(e){return}
       const a=V.st.act;if(a&&a.key!==V.akey){V.akey=a.key;V.sel=(a.sel||[]).slice();V.life=!!a.life;V.sent=a.sel!=null||a.mine!=null}else if(!a)V.akey=null;
       if(d.photo!==undefined){V.photo=d.photo||null}
       const k=V.st.role?V.st.role.key:"";if(k!==V.lastKey){V.lastKey=k;V.reveal=false}
-      V.joined=true;V.step="play";V.msg="";draw()}));
+      V.joined=true;V.trying=false;ls.set("lg-joined-"+code,"1");V.step="play";V.msg="";draw()}));
     hb=setInterval(beat,25000);beat()}).catch(e=>{V.msg=errText(e);draw()});
 }
 function beat(){if(V.joined)FB.joinPut(code,tok,{ts:Date.now()}).catch(()=>{})}
-function joinName(){const el=document.getElementById("pname"),name=(el?el.value:"").replace(/\s+/g," ").trim().slice(0,20);
+async function mkTok(name,pin){const s=code+"|"+name.toLowerCase()+"|"+pin;let hex="";
+  try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("lg1|"+s));hex=Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+  catch(e){let h1=5381,h2=52711;for(const c of s){h1=(h1*33^c.charCodeAt(0))>>>0;h2=(h2*37+c.charCodeAt(0))>>>0}hex=(h1.toString(16)+h2.toString(16)+s.length).padEnd(32,"0")}
+  return hex.slice(0,32)}
+async function joinName(){const el=document.getElementById("pname"),pe=document.getElementById("ppin"),name=(el?el.value:"").replace(/\s+/g," ").trim().slice(0,20),pin=(pe?pe.value:"").replace(/\D/g,"").slice(0,4);
   if(!name){V.msg="Saisissez votre nom.";draw();return}
-  ls.set("lg-name",name);ls.set("lg-joined-"+code,"1");V.joined=true;V.msg="";V.step="connect";V.stat="En attente du meneur…";draw();
-  FB.joinPut(code,tok,{name,ts:Date.now()}).catch(e=>{V.joined=false;ls.del("lg-joined-"+code);V.step="name";V.msg=errText(e);draw()});
+  if(pin.length!==4){V.msg="Choisissez un code secret à 4 chiffres.";draw();return}
+  ls.set("lg-name",name);const g=V.game||{},resume=!!(g.started||g.free===0);
+  tok=await mkTok(name,pin);ls.set("lg-tok",tok);
+  if(resume){V.trying=true;V.joined=false;V.st=null;V.msg="";start();
+    setTimeout(()=>{if(V.trying&&!V.st){V.trying=false;V.step="name";V.msg="Aucune place trouvée avec ce nom et ce code secret.";draw()}},7000);return}
+  V.joined=true;ls.set("lg-joined-"+code,"1");start();joinName2(name)}
+function joinName2(name){
+  V.msg="";V.step="connect";V.stat="En attente du meneur…";draw();
+  FB.ready.then(()=>FB.joinPut(code,tok,{name,ts:Date.now()})).catch(e=>{V.joined=false;ls.del("lg-joined-"+code);V.step="name";V.msg=errText(e);draw()});
   setTimeout(()=>{if(V.joined&&!V.st&&V.game&&(V.game.started||V.game.free===0)){V.msg=V.game.started?"La partie a déjà commencé.":"La partie est complète.";V.joined=false;ls.del("lg-joined-"+code);V.step="name";FB.joinDel(code,tok).catch(()=>{});draw()}},6000);
 }
 function sendAct(o){const a=V.st&&V.st.act;if(!a)return;FB.actPut(code,tok,{key:a.key,ts:Date.now(),...o}).then(()=>{V.sent=true;draw()}).catch(e=>{V.msg=errText(e);draw()})}
@@ -104,7 +115,7 @@ function draw(){
   if(V.msg)h+=`<p class="err">${esc(V.msg)}</p>`;
   if(s==="code")h+=`<div class="card"><p>Entrez le code affiché par le meneur.</p><input id="code" value="${esc(code)}" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="Code de la partie"><button class="primary" data-a="join">Rejoindre</button></div>`;
   else if(s==="connect")h+=`<div class="card"><p>Partie <b>${esc(code)}</b></p><p class="hint">${esc(V.stat||"")}</p><p class="hint">Si rien ne se passe, vérifiez que le meneur a l'écran ouvert sur l'étape « Connexion ».</p><button data-a="change">Changer de code</button></div>`;
-  else if(s==="name"){const g=V.game||{};h+=`<div class="card"><p>Quel est votre nom ?</p><input id="pname" class="nm" value="${esc(ls.get("lg-name")||"")}" maxlength="20" autocomplete="off" aria-label="Votre nom"><button class="primary" data-a="joinname" ${g.started||g.free===0?"disabled":""}>Rejoindre la partie</button>${g.started?'<p class="hint">La partie a déjà commencé.</p>':g.free===0?'<p class="hint">La partie est complète.</p>':""}</div>`}
+  else if(s==="name"){const g=V.game||{};h+=`<div class="card"><p>Quel est votre nom ?</p><input id="pname" class="nm" value="${esc(ls.get("lg-name")||"")}" maxlength="20" autocomplete="off" aria-label="Votre nom"><p class="hint" style="margin:10px 0 4px">Code secret à 4 chiffres (retenez-le : il permet de revenir si vous perdez la page)</p><input id="ppin" class="nm" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Code secret"><button class="primary" data-a="joinname">${g.started||g.free===0?"Reprendre ma place":"Rejoindre la partie"}</button>${g.started?'<p class="hint">La partie a déjà commencé : entrez le même nom et le même code secret pour reprendre votre place.</p>':g.free===0?'<p class="hint">La partie est complète : seuls les joueurs déjà inscrits peuvent se reconnecter.</p>':""}</div>`}
   else if(s==="play"&&V.st){const st=V.st;h+=`<p class="hint">${esc(st.name)}${st.captain?" · ★ Capitaine":""}</p>`;
     if(!st.started)h+=`<div class="card"><p>Vous êtes connecté·e, <b>${esc(st.name)}</b>.</p><p class="hint">La partie va commencer. Gardez cet écran ouvert.</p></div>`;
     else if(st.look)h+=`<div class="card act look"><b>Regardez votre écran</b>${st.look.partner?`<p class="big">♥ Vous êtes amoureux·se de <b>${esc(st.look.partner)}</b></p><p class="hint">Ne le dites à personne… sauf si vous voulez le trahir.</p>`:'<p class="big">Vous n\'êtes pas amoureux·se.</p>'}</div>`;
