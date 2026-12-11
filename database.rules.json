@@ -1,16 +1,41 @@
 {
   "rules": {
+    "gm": {
+      "$tok": {
+        ".read": "auth != null && $tok.length >= 16",
+        ".write": "auth != null && $tok.length >= 16",
+        "s": { ".validate": "newData.isString() && newData.val().length <= 400000" },
+        "tk": { ".validate": "newData.isString() && newData.val().length <= 30000" },
+        "code": { ".validate": "newData.isString() && newData.val().length <= 8" },
+        "dev": { ".validate": "newData.isString() && newData.val().length <= 24" },
+        "ts": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
     "games": {
       "$code": {
         "meta": {
           ".read": true,
-          ".write": "auth != null && newData.child('hostUid').val() === auth.uid && (!data.exists() || data.child('hostUid').val() === auth.uid)",
+          ".write": "auth != null && newData.child('hostUid').val() === auth.uid && (!data.exists() || data.child('hostUid').val() === auth.uid || root.child('games/' + $code + '/claims/' + auth.uid).exists())",
           ".validate": "newData.hasChildren(['hostUid'])",
           "hostUid": { ".validate": "newData.isString()" },
           "started": { ".validate": "newData.isBoolean()" },
           "free": { ".validate": "newData.isNumber()" },
           "ts": { ".validate": "newData.isNumber()" },
           "$other": { ".validate": false }
+        },
+        "gmtok": {
+          ".read": false,
+          ".write": "auth != null && !data.exists() && root.child('games/' + $code + '/meta/hostUid').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 64"
+        },
+        "claims": {
+          "$uid": {
+            ".read": false,
+            ".write": "auth != null && auth.uid === $uid && newData.child('tok').val() === root.child('games/' + $code + '/gmtok').val()",
+            "tok": { ".validate": "newData.isString()" },
+            "$other": { ".validate": false }
+          }
         },
         "joins": {
           ".read": "auth != null && root.child('games/' + $code + '/meta/hostUid').val() === auth.uid",

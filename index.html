@@ -823,18 +823,24 @@ function netErrText(e){const c=(e&&(e.code||e.message))||"";
   if(/admin-restricted|operation-not-allowed/.test(c))return"La connexion anonyme n'est pas activée dans Firebase (Authentication).";
   return"Erreur Firebase ("+c+").";}
 function netFail(e){NET.err=netErrText(e);render()}
+const clean5=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
 function netStart(){
   if(!netOK()){toast("La connexion des joueurs n'est pas disponible sur cette page.");return}
   if(NET.peer)return;NET.peer=true;NET.err="";
   let code="";try{code=localStorage.getItem(KEY+"-netcode")||""}catch(e){}
   if(!code){code=netCode();try{localStorage.setItem(KEY+"-netcode",code)}catch(e){}}
   NET.code=code;FB.onError(netFail);render();
-  FB.ready.then(uid=>{NET.uid=uid;return netPublish()}).then(()=>{NET.up=true;NET.err="";
+  const pin=lsg(GMK);
+  FB.ready.then(uid=>{NET.uid=uid;return pin?gmHash(NET.code,pin).then(t=>{NET.gtok=t}):0}).then(()=>netPublish()).then(()=>{NET.up=true;NET.err="";
+    if(NET.gtok){FB.gmTokSet(NET.code,NET.gtok).catch(()=>{});FB.gameOn(NET.code,g=>{if(g&&g.hostUid&&g.hostUid!==NET.uid&&!NET.lost){NET.lost=true;render()}});gmPush()}
     FB.joinsOn(NET.code,netJoins);FB.votesOn(NET.code,netVotes);FB.actsOn(NET.code,netActs);
     setInterval(()=>{if(netAliveRefresh())render()},20000);render()}).catch(netFail);
 }
-function netPublish(){return FB.gameSet(NET.code,{hostUid:NET.uid,started:S.phase==="game",free:netFreeCount(),ts:Date.now()}).catch(e=>{
-  if(/permission/i.test((e&&(e.code||e.message))||"")&&NET.tries<3){NET.tries++;NET.code=netCode();try{localStorage.setItem(KEY+"-netcode",NET.code)}catch(_){}return netPublish()}throw e})}
+function netPublish(){return FB.gameSet(NET.code,{hostUid:NET.uid,started:S.phase==="game",free:netFreeCount(),ts:Date.now()}).catch(async e=>{
+  if(/permission/i.test((e&&(e.code||e.message))||"")){
+    if(NET.gtok&&!NET.claimed){NET.claimed=true;await FB.claim(NET.code,NET.uid,NET.gtok).catch(()=>{});return netPublish()}
+    if(NET.tries<3){NET.tries++;NET.code=netCode();try{localStorage.setItem(KEY+"-netcode",NET.code)}catch(_){}const p=lsg(GMK);if(p)NET.gtok=await gmHash(NET.code,p);NET.claimed=false;return netPublish()}}
+  throw e})}
 function netFree(){return Array.from({length:S.n},(_,i)=>i).filter(i=>!(S.names[i]||"").trim()&&NET.tokens[i]==null)}
 function netFreeCount(){return S.phase==="game"?0:netFree().length}
 function tokId(tok){const k=Object.keys(NET.tokens).find(k=>NET.tokens[k]===tok);return k==null?null:+k}
@@ -880,7 +886,8 @@ function netStateFor(id){
   return st}
 function netSmall(key,url){return new Promise(res=>{const im=new Image();im.onload=()=>{const m=320,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);NET.small[key]=c.toDataURL("image/jpeg",.72);res()};im.onerror=()=>{NET.small[key]="";res()};im.src=url})}
 function netSync(){
-  if(!NET.peer||!NET.up)return;
+  if(!NET.peer||!NET.up||NET.lost)return;
+  gmPush();
   const g=(S.phase==="game")+"|"+netFreeCount();
   if(NET.gsent!==g){NET.gsent=g;FB.gameSet(NET.code,{hostUid:NET.uid,started:S.phase==="game",free:netFreeCount(),ts:Date.now()}).catch(netFail)}
   const slots=netSlots();
@@ -902,6 +909,7 @@ function rNet(){
   const slots=netSlots();
   return `<section class="card col"><h3>Joueurs sur téléphone</h3>
   ${netQR()}<p class="hint" style="text-align:center">Code de la partie</p><div class="netcode">${esc(NET.code)}</div>
+  <p class="hint">Changer d'appareil : sur l'autre appareil, « maître du jeu » → « Reprendre une partie » avec le code <b>${esc(NET.code)}</b> et votre code de meneur.</p>
   <p class="hint">Les joueurs ouvrent <b>${esc(netLink().replace(/^https?:\/\//,""))}</b> ou saisissent ce code sur la page « joueur ».</p>
   <div class="row"><button class="btn sm" data-act="net-copy">Partager le lien</button></div>
   <p class="hint">Base en ligne : <b>${NET.up?"connectée ✓":"connexion…"}</b></p>${NET.err?`<p class="warn">${esc(NET.err)}</p>`:""}
@@ -1024,7 +1032,16 @@ const H={
   "d-revive":()=>act(()=>{const p=P(S.ui.detail);p.alive=true;p.cause=null;log(`${p.name} revient en jeu (décision du meneur).`)}),
   "d-flag":d=>act(()=>{const p=P(S.ui.detail);p[d.f]=!p[d.f];log(`Meneur : ${p.name}, ${d.l} ${p[d.f]?"activé":"retiré"}.`)}),
   "d-group":()=>act(()=>{const p=P(S.ui.detail);p.group=p.group==="A"?"B":"A"}),
-  "mode-gm":()=>{try{sessionStorage.setItem("lg-mode","gm")}catch(e){}render();if(netOK())netStart()},
+  "mode-gm":()=>{GM.view=lsg(GMK)?"unlock":"new";GM.msg="";render()},
+  "gm-view":d=>{GM.view=d.v;GM.msg="";render()},
+  "gm-back":()=>{GM.view="home";GM.msg="";render()},
+  "gm-unlock":()=>{const p=(document.getElementById("gpin")||{}).value||"";if(p===lsg(GMK)){GM.view="home";gmEnter()}else{GM.msg="Code incorrect.";render()}},
+  "gm-new":()=>{const p=((document.getElementById("gpin")||{}).value||"").replace(/\D/g,"");if(p.length!==6){GM.msg="Le code doit contenir 6 chiffres.";render();return}try{localStorage.setItem(GMK,p)}catch(e){}GM.view="home";gmEnter()},
+  "gm-resume":async()=>{const code=clean5((document.getElementById("gcode")||{}).value);GM.code=code;const pin=((document.getElementById("gpin")||{}).value||"").replace(/\D/g,"");
+    if(code.length!==5||pin.length!==6){GM.msg="Entrez le code de la partie (5 caractères) et le code du meneur (6 chiffres).";render();return}
+    GM.busy=true;GM.msg="";render();try{const t=await gmHash(code,pin);await FB.ready;const d=await FB.gmGet(t);GM.busy=false;
+      if(!d||!d.s||d.code!==code){GM.msg="Partie introuvable ou code incorrect.";render();return}gmInstall(d,code,pin)}catch(e){GM.busy=false;GM.msg="Connexion impossible : "+netErrText(e);render()}},
+  "gm-takeback":async()=>{try{const pin=lsg(GMK),t=await gmHash(NET.code,pin),d=await FB.gmGet(t);if(d&&d.s)gmInstall(d,NET.code,pin);else location.reload()}catch(e){toast("Connexion impossible.")}},
   "mode-player":()=>{location.href="joueur.html"},
   "mode-reset":()=>{try{sessionStorage.removeItem("lg-mode")}catch(e){}S.ui.menu=false;render()},
   menu:()=>ui(()=>{S.ui.menu=!S.ui.menu;S.ui.confirm=null}),
@@ -1360,13 +1377,32 @@ function rGame(){
 }
 function fit(){document.querySelectorAll(".tablewrap").forEach(w=>{const t=w.querySelector(".table");if(!t)return;const W=parseFloat(t.style.minWidth)||t.offsetWidth;t.style.zoom=Math.min(1,Math.max(.5,(w.clientWidth-2)/W))})}
 try{const q=new URLSearchParams(location.search).get("c");if(STANDALONE&&q)location.replace("joueur.html?c="+encodeURIComponent(q))}catch(e){}
+/* ---------- Code du meneur + synchro entre appareils ---------- */
+const GMK=KEY+"-gmpin",DEV=Math.random().toString(36).slice(2,12),GM={view:"",msg:"",busy:false};
+const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+async function gmHash(code,pin){const s="gm1|"+code+"|"+pin;try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,40)}catch(e){let h1=5381,h2=52711;for(const c of s){h1=(h1*33^c.charCodeAt(0))>>>0;h2=(h2*37+c.charCodeAt(0))>>>0}return(h1.toString(16)+h2.toString(16)+s.length).padEnd(40,"0")}}
+function gmEnter(){try{sessionStorage.setItem("lg-mode","gm")}catch(e){}GM.msg="";render();if(netOK())netStart()}
+function gmInstall(d,code,pin){try{localStorage.setItem(KEY,d.s);localStorage.setItem(KEY+"-nettok",d.tk||"{}");localStorage.setItem(KEY+"-netcode",code);localStorage.setItem(GMK,pin);localStorage.removeItem(HKEY);sessionStorage.setItem("lg-mode","gm")}catch(e){}location.reload()}
+let gmLast="",gmTimer=null;
+function gmPush(){if(!NET.gtok||!NET.up||NET.lost)return;clearTimeout(gmTimer);gmTimer=setTimeout(()=>{
+  const s=JSON.stringify(S),tk=JSON.stringify({tokens:NET.tokens,auto:NET.auto}),k=s+tk;if(k===gmLast||s.length>380000)return;gmLast=k;
+  FB.gmPut(NET.gtok,{s,tk,code:NET.code,dev:DEV,ts:Date.now()}).catch(()=>{gmLast=""})},1500)}
+function rGmWall(){const v=GM.view||(lsg(GMK)?"unlock":"new");
+  const inp=(id,ph,ml)=>`<input id="${id}" type="tel" inputmode="numeric" maxlength="${ml}" placeholder="${ph}" autocomplete="off" style="width:100%;padding:12px;font-size:22px;text-align:center;letter-spacing:.25em;border-radius:10px;border:1px solid var(--moon);background:var(--surface2);color:inherit">`;
+  const tabs=lsg(GMK)?"":`<div class="row"><button class="btn sm ${v==="new"?"primary":""}" data-act="gm-view" data-v="new">Nouvelle partie</button><button class="btn sm ${v==="resume"?"primary":""}" data-act="gm-view" data-v="resume">Reprendre une partie</button></div>`;
+  let h="";
+  if(v==="unlock")h=`<p>Entrez votre code de meneur.</p>${inp("gpin","······",6)}<button class="btn primary" data-act="gm-unlock">Entrer</button><button class="btn sm" data-act="gm-view" data-v="resume">Reprendre une partie d'un autre appareil</button>`;
+  else if(v==="resume")h=`<p>Code de la partie et code du meneur.</p>${inp("gcode","CODE",5).replace('placeholder="CODE"',`placeholder="CODE" value="${esc(GM.code||"")}"`).replace('type="tel" inputmode="numeric"','type="text" autocapitalize="characters"')}${inp("gpin","······",6)}<button class="btn primary" data-act="gm-resume" ${GM.busy?"disabled":""}>${GM.busy?"Recherche…":"Reprendre la partie"}</button>${lsg(GMK)?'<button class="btn sm" data-act="gm-view" data-v="unlock">Retour</button>':""}`;
+  else h=`<p>Choisissez un code de meneur à 6 chiffres. Il protège la partie : il faudra le saisir pour devenir meneur ou changer d'appareil.</p>${inp("gpin","······",6)}<button class="btn primary" data-act="gm-new">Créer la partie</button>`;
+  return `<div class="landing"><div><h1>Maître du jeu</h1></div>${tabs}${h}${GM.msg?`<p class="warn">${esc(GM.msg)}</p>`:""}<button class="btn sm" data-act="gm-back">← Retour</button></div>`}
+function rLost(){return `<div style="position:fixed;inset:0;z-index:99;background:rgba(10,12,20,.94);display:flex;align-items:center;justify-content:center;padding:24px"><div class="card col" style="max-width:420px;text-align:center"><h3>Partie reprise ailleurs</h3><p>Cette partie est maintenant contrôlée depuis un autre appareil.</p><button class="btn primary" data-act="gm-takeback">Reprendre le contrôle ici</button></div></div>`}
 const modeGet=()=>{try{return sessionStorage.getItem("lg-mode")}catch(e){return"gm"}};
-function rLanding(){return `<div class="landing"><div><h1>Grimoire du Meneur</h1><small class="hint">Loups-Garous de Thiercelieux · Le Pacte</small></div>
+function rLanding(){if(GM.view!==""&&GM.view!=="home")return rGmWall();return `<div class="landing"><div><h1>Grimoire du Meneur</h1><small class="hint">Loups-Garous de Thiercelieux · Le Pacte</small></div>
   <p>Qui êtes-vous ?</p>
   <button class="btn primary" data-act="mode-gm">Je suis le maître du jeu</button>
   <button class="btn" data-act="mode-player">Je suis un joueur</button>
   ${S.phase==="game"?'<p class="hint">Une partie est en cours sur cet appareil : choisissez « maître du jeu » pour la reprendre.</p>':""}</div>`}
-function render(){const lan=STANDALONE&&!modeGet();document.getElementById("app").innerHTML=lan?rLanding():S.phase==="game"?rGame():rSetup();fit();try{netSync()}catch(e){}}
+function render(){const lan=STANDALONE&&!modeGet();document.getElementById("app").innerHTML=(NET.lost?rLost():"")+(lan?rLanding():S.phase==="game"?rGame():rSetup());fit();try{netSync()}catch(e){}}
 let rw=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>40&&!drag){rw=innerWidth;render()}else fit()});
 render();
 if(STANDALONE&&modeGet()==="gm"&&netOK())netStart();
