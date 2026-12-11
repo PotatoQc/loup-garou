@@ -38,6 +38,9 @@ input{background:var(--surface2);border:1px solid var(--line);border-radius:12px
 .night{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#6f7794}
 .night .moon{font-size:84px;color:#4a5170}
 .act b{font-size:20px}.act .big{font-size:22px;margin:4px 0}.victim{background:rgba(216,99,77,.15);border-radius:10px;padding:10px}
+.res .big{font-size:20px;margin:6px 0}.tally{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.bar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:rgba(216,99,77,.35);z-index:0}.bar span,.bar b{position:relative;z-index:1}
 .look{border-color:var(--moon);text-align:center}
 </style>
 </head>
@@ -127,7 +130,8 @@ function draw(){
       if(!st.alive)h+=`<div class="card dead">Vous êtes mort·e. Silence jusqu'à la fin de la partie.</div>`;
       if(!V.reveal)h+=`<button class="cardbox back" data-a="reveal" style="text-align:center">Touchez pour voir<br>votre carte</button><p class="hint" style="text-align:center">Assurez-vous que personne ne regarde.</p>`;
       else h+=`<div class="cardbox c-${esc(r.c)}" data-a="hide"><span class="initial">${esc(r.n.charAt(0))}</span><img src="${V.photo?esc(V.photo):"cartes/"+encodeURIComponent(r.key)+".jpg"}" alt="" onerror="this.remove()"></div><h2 class="rname">${esc(r.n)}</h2><p class="camp ${esc(r.c)}">${r.c==="loup"?"Camp des loups":r.c==="solo"?"Solitaire":"Camp du village"}</p><p class="hint" style="text-align:center">${esc(r.d)}</p>${r.mates&&r.mates.length?`<div class="card"><b>Vos alliés loups</b><div>${r.mates.map(esc).join(", ")}</div></div>`:""}${r.lover?`<div class="card"><b>♥ Vous êtes amoureux·se de</b><div>${esc(r.lover)}</div></div>`:""}<button data-a="hide">Cacher la carte</button>`;
-      if(st.vote&&st.alive&&!st.noVote){const v=st.vote;h+=`<div class="card"><b>Vote du village</b><p class="hint">${v.locked?"Le vote est fermé.":"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture."}</p><div class="cands">${v.cands.map(c=>`<button class="${v.mine===c.id?"sel":""}" data-a="vote" data-id="${c.id}" ${v.locked?"disabled":""}>${v.mine===c.id?"✓ ":""}${esc(c.name)}</button>`).join("")}</div>${v.reveal?`<div class="rev">${v.reveal.map(x=>`<span>${esc(x.from)} → ${esc(x.to)}</span>`).join("")}</div>`:""}</div>`}
+      if(st.res){const t=st.res,mx=Math.max(1,...t.tally.map(x=>x.n));h+=`<div class="card res"><b>Résultat : ${esc(t.title)}</b>${t.outcome?`<p class="big">${esc(t.outcome)}</p>`:""}<div class="tally">${t.tally.map(x=>`<div class="bar"><span>${esc(x.name)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join("")||'<p class="hint">Aucune voix.</p>'}</div>${t.rows.length?`<details><summary>Qui a voté pour qui</summary><div class="rev">${t.rows.map(x=>`<span>${esc(x.from)} → ${esc(x.to)}</span>`).join("")}</div></details>`:""}</div>`}
+      if(st.vote&&st.alive&&!st.noVote){const v=st.vote;h+=`<div class="card"><b>${esc(v.title||"Vote du village")}</b><p class="hint">${v.locked?"Le vote est fermé.":esc(v.txt||"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture.")}</p><div class="cands">${v.cands.map(c=>`<button class="${v.mine===c.id?"sel":""}" data-a="vote" data-id="${c.id}" ${v.locked?"disabled":""}>${v.mine===c.id?"✓ ":""}${esc(c.name)}</button>`).join("")}</div></div>`}
       else if(st.vote&&st.noVote&&st.alive)h+=`<div class="card"><p>Vous ne votez plus.</p></div>`;
       if(st.dead&&st.dead.length)h+=`<p class="hint">Morts : ${st.dead.map(esc).join(", ")}</p>`}}
   else h+=`<div class="card"><p>Chargement…</p></div>`;

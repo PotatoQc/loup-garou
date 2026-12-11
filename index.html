@@ -602,7 +602,7 @@ function buildNight(k){
 function startNight(k){
   S.prevProtect=S.N?S.N.protect:null;
   S.cycle={t:"night",k};S.N={victim:null,protect:null,saved:false,witchKill:null,infected:false,gml:null,white:null,spirit:null};
-  S.raven=null;S.steps=buildNight(k);S.stepIdx=0;S.ui.sel=[];S.ui.life=false;
+  S.raven=null;S.vres=null;S.steps=buildNight(k);S.stepIdx=0;S.ui.sel=[];S.ui.life=false;
   log("La nuit tombe.","phase");
 }
 function resolveNight(){
@@ -620,7 +620,7 @@ function resolveNight(){
   startDay(S.cycle.k);
 }
 function startDay(k){
-  S.cycle={t:"day",k};S.day={judgeAgain:false,votes:{},pv:{},pvLock:false,rid:0};timerReset();
+  S.cycle={t:"day",k};S.day={judgeAgain:false,votes:{},pv:{},pvLock:false,rid:0,cpv:{},cpvLock:false};timerReset();
   S.steps=["aube"];if(k===1)S.steps.push("presentation");if(S.captainOpt&&k===1&&!S.players.some(p=>p.captain))S.steps.push("capitaine");
   S.steps.push("vote","crepuscule");S.stepIdx=0;S.ui.sel=[];
   log("Le jour se lève.","phase");
@@ -729,7 +729,8 @@ const STEPS={
     note:()=>`<p class="hint">On commence par le joueur de votre choix, puis on suit l'ordre de la table (place 1, 2, 3…). Une quinzaine de secondes par personne suffit.</p>`,
     confirm(){log("Présentation des joueurs : chacun a annoncé un rôle (vrai ou faux).")}},
   capitaine:{title:"Élection du Capitaine",kind:"pick",min:1,max:1,filter:p=>p.alive,script:"Le village doit élire son Capitaine. Sa voix comptera double lors des votes.",
-    confirm(sel){P(sel[0]).captain=true;log(`${P(sel[0]).name} est élu·e Capitaine.`)}},
+    render:capRender,
+    confirm(sel){snapRes("capitaine",`${P(sel[0]).name} est élu·e Capitaine`);P(sel[0]).captain=true;log(`${P(sel[0]).name} est élu·e Capitaine.`)}},
   vote:{title:"Le vote du village",kind:"pick",min:1,max:1,filter:p=>p.alive,script:"Le village débat, puis vote. Qui sera éliminé ?",render:voteRender},
   crepuscule:{title:"La nuit tombe",kind:"info",script:"Le village s'endort. Tout le monde ferme les yeux.",btn:()=>`Commencer la nuit ${S.cycle.k+1}`}
 };
@@ -767,7 +768,7 @@ function swapClick(id){
 }
 const canReroll=()=>S.phase==="game"&&S.cycle&&S.cycle.t==="prep";
 function fixGroups(){if(S.players.some(p=>p.role==="sectaire")){const a=S.players.filter(p=>!p.group);if(a.length)a.forEach((p,j)=>p.group=j%2?"B":"A")}else S.players.forEach(p=>{delete p.group})}
-function distribute(){
+function distribute(){S.vres=null;
   const deck=[];for(const[r,c]of Object.entries(S.counts))for(let i=0;i<c;i++)deck.push(r);shuffle(deck);
   resetGame();
   S.players=Array.from({length:S.n},(_,i)=>({id:i,name:(S.names[i]||"").trim()||`Joueur ${i+1}`,role:deck[i],alive:true,lives:2,notes:""}));
@@ -799,6 +800,21 @@ function pvTotal(){let c=0;const pv=pvOf();for(const v in pv)if(P(+v)&&P(+v).ali
 function voteCount(id){const v=(S.day&&S.day.votes)||{};return (v[id]||0)+pvCount(id)+(S.raven===id&&P(id)&&P(id).alive?2:0)}
 function realVotes(){return Object.values((S.day&&S.day.votes)||{}).reduce((a,c)=>a+c,0)+pvTotal()}
 function leaders(){let m=0,L=[];for(const p of S.players){if(!p.alive)continue;const c=voteCount(p.id);if(c>m){m=c;L=[p.id]}else if(c===m&&c>0)L.push(p.id)}return{m,L}}
+function cpvOf(){if(S.day&&!S.day.cpv)S.day.cpv={};return (S.day&&S.day.cpv)||{}}
+function capCount(id){let c=0;const v=cpvOf();for(const k in v)if(v[k]===id&&P(+k)&&P(+k).alive)c++;return c}
+function capLeaders(){let m=0,L=[];for(const p of S.players){if(!p.alive)continue;const c=capCount(p.id);if(c>m){m=c;L=[p.id]}else if(c===m&&c>0)L.push(p.id)}return{m,L}}
+function capSync(){const{L}=capLeaders();S.ui.sel=L.length===1?[L[0]]:[]}
+function snapRes(kind,outcome){
+  const cap=kind==="capitaine",pv=cap?cpvOf():pvOf();
+  const rows=Object.keys(pv).filter(k=>P(+k)&&P(+k).alive&&P(pv[k])).map(k=>({from:P(+k).name,to:P(pv[k]).name}));
+  const tally=S.players.filter(p=>p.alive).map(p=>({name:p.name,n:cap?capCount(p.id):voteCount(p.id)})).filter(t=>t.n>0).sort((a,b)=>b.n-a.n);
+  S.vres={kind,title:cap?"Élection du Capitaine":"Vote du village",rows,tally,outcome:outcome||"",id:(S.vres&&S.vres.kind===kind&&!outcome?S.vres.id:Date.now())}}
+function capRender(){
+  const {m,L}=capLeaders(),pv=cpvOf(),n=Object.keys(pv).filter(k=>P(+k)&&P(+k).alive).length,tot=S.players.filter(p=>p.alive&&NET.conns[p.id]).length;
+  const rows=S.seats.map(id=>P(id)).filter(p=>p.alive).map(p=>{const c=capCount(p.id);return `<span class="vchip ${c?"has":""} ${c&&c===m?"lead":""}"><button data-act="cap-pick" data-id="${p.id}">${esc(p.name)}${c?`<b class="num">${c}</b>`:""}</button></span>`}).join("");
+  const net=NET.peer?`<p class="hint">📱 <b>${n}</b> / ${tot} ont voté. <button class="btn sm" data-act="cpv-lock">${S.day.cpvLock?"Rouvrir le vote":"Fermer le vote et révéler"}</button></p>`:"";
+  const v=L.length===1?`<p><b>${nm(L[0])}</b> a le plus de voix (${m}).</p>`:L.length>1?`<p class="warn">Égalité entre ${L.map(nm).join(", ")} : choisissez vous-même.</p>`:"";
+  return `${net}<div class="row" style="flex-wrap:wrap">${rows}</div>${v}${pickUI(1,1,null,S.ui.sel.length?`Élire ${nm(S.ui.sel[0])}`:"Élire")}`}
 function syncLead(){const {L}=leaders();S.ui.sel=realVotes()&&L.length===1?[L[0]]:[]}
 function addVote(id,dv){if(!S.day.votes)S.day.votes={};const c=(S.day.votes[id]||0)+dv;if(c<=0)delete S.day.votes[id];else S.day.votes[id]=c;syncLead()}
 function voteMode(){return S.phase==="game"&&!!S.cycle&&S.cycle.t==="day"&&!S.ui.swap&&S.ui.detail==null&&!S.pending.length&&!S.result&&S.ui.servante==null&&curStep()==="vote"}
@@ -862,15 +878,15 @@ function netKick(id){const tok=NET.tokens[id];if(tok){FB.joinDel(NET.code,tok).c
   delete NET.tokens[id];delete NET.conns[id];delete NET.sent[id];delete NET.seen[id];delete NET.photoFor[id];
   if(NET.auto[id]&&S.phase!=="game"){S.names[id]="";save()}delete NET.auto[id];netSaveTok();render()}
 function netCopy(){const l=netLink();if(navigator.share){navigator.share({title:"Loup-Garou",text:"Rejoins la partie : code "+NET.code,url:l}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(l).then(()=>toast("Lien copié."))}}
-function netRnd(){return S.cycle&&S.day?S.cycle.t+S.cycle.k+"-"+(S.day.rid||0):""}
+function netRnd(){return S.cycle&&S.day?S.cycle.t+S.cycle.k+"-"+(S.day.rid||0)+(curStep()==="capitaine"?"c":""):""}
 function netVotes(map){
   let ch=false;
   for(const tok of Object.keys(map)){const d=map[tok]||{},id=tokId(tok);if(id==null||d.rnd!==netRnd())continue;
-    if(!voteOpenNet())continue;const p=P(id),t=P(+d.target);if(!p||!p.alive||p.noVote||!t||!t.alive||S.day.pvLock)continue;
-    S.day.pv=S.day.pv||{};if(S.day.pv[id]!==t.id){S.day.pv[id]=t.id;ch=true}}
-  if(ch){syncLead();save();render()}
+    if(!voteOpenNet())continue;const cap=curStep()==="capitaine",p=P(id),t=P(+d.target);if(!p||!p.alive||(!cap&&p.noVote)||!t||!t.alive||(cap?S.day.cpvLock:S.day.pvLock))continue;
+    const M=cap?(cpvOf(),S.day.cpv):(S.day.pv=S.day.pv||{});if(M[id]!==t.id){M[id]=t.id;ch=true}}
+  if(ch){if(curStep()==="capitaine")capSync();else syncLead();save();render()}
 }
-function voteOpenNet(){return S.phase==="game"&&!!S.cycle&&S.cycle.t==="day"&&!S.pending.length&&!S.result&&S.ui.servante==null&&curStep()==="vote"&&!!S.day}
+function voteOpenNet(){return S.phase==="game"&&!!S.cycle&&S.cycle.t==="day"&&!S.pending.length&&!S.result&&S.ui.servante==null&&(curStep()==="vote"||curStep()==="capitaine")&&!!S.day}
 function netStateFor(id){
   if(S.phase!=="game"){const s=netSlots().find(x=>x.id===id);return {started:false,name:s?s.name:""}}
   const p=P(id);if(!p)return {started:false,name:""};
@@ -883,8 +899,10 @@ function netStateFor(id){
     dead:S.players.filter(q=>!q.alive).map(q=>q.name),winner:winner(),noVote:!!p.noVote,night:S.cycle&&S.cycle.t==="night"};
   if(!dealt){delete st.role;st.dealt=false}
   const act=netAct(id);if(act)st.act=act;const lk=netLook(id);if(lk)st.look=lk;
-  if(open){st.vote={rnd:netRnd(),cands:S.players.filter(q=>q.alive).map(q=>({id:q.id,name:q.name})),mine:pv[id]??null,locked:!!S.day.pvLock,
-    reveal:S.day.pvLock?Object.keys(pv).filter(k=>P(+k)&&P(+k).alive).map(k=>({from:P(+k).name,to:P(pv[k])?P(pv[k]).name:"?"})):null}}
+  if(open){const cap=curStep()==="capitaine",pm=cap?cpvOf():pv;
+    st.vote={rnd:netRnd(),cap,title:cap?"Élection du Capitaine":"Vote du village",txt:cap?"Touchez le joueur que vous voulez comme Capitaine. Vous pouvez changer d'avis jusqu'à la fermeture.":"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture.",
+      cands:S.players.filter(q=>q.alive).map(q=>({id:q.id,name:q.name})),mine:pm[id]??null,locked:cap?!!S.day.cpvLock:!!S.day.pvLock}}
+  if(S.vres)st.res=S.vres;
   return st}
 function netSmall(key,url){return new Promise(res=>{const im=new Image();im.onload=()=>{const m=320,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);NET.small[key]=c.toDataURL("image/jpeg",.72);res()};im.onerror=()=>{NET.small[key]="";res()};im.src=url})}
 function netSync(){
@@ -1018,14 +1036,14 @@ const H={
   "t-reset":()=>{timerReset();render()},
   "pend-ok":()=>act(()=>{const x=S.pending.shift(),t=S.ui.sel[0];S.ui.sel=[];resolvePending(x,t)}),
   "pend-none":()=>act(()=>{const x=S.pending.shift();S.ui.sel=[];resolvePending(x,null)}),
-  "vote-elim":()=>act(()=>{const t=S.ui.sel[0];S.ui.sel=[];const sv=holderAlive("servante");
+  "vote-elim":()=>act(()=>{const t=S.ui.sel[0];snapRes("village",`${nm(t)} est éliminé·e par le village.`);S.ui.sel=[];const sv=holderAlive("servante");
     if(sv&&sv.id!==t&&!sv.lover&&!S.powersLost){S.ui.servante=t;return}voteKill(t)}),
   "servante-yes":()=>act(()=>{const t=S.ui.servante;S.ui.servante=null;const sv=holderAlive("servante");const old=P(t).role;
     log(`La Servante Dévouée (${sv.name}) se révèle et prend le rôle de ${P(t).name} : ${rn(old)}.`,"warn");
     P(t).role="servante";sv.role=old;kill(t,"vote");afterVote()}),
   "servante-no":()=>act(()=>{const t=S.ui.servante;S.ui.servante=null;voteKill(t)}),
-  "vote-tie":()=>act(()=>{const b=holderAlive("bouc");if(b&&!S.powersLost)kill(b.id,"egalite");else log("Égalité : personne n'est éliminé.");afterVote()}),
-  "vote-none":()=>act(()=>{log("Le village n'élimine personne.");afterVote()}),
+  "vote-tie":()=>act(()=>{const b=holderAlive("bouc");snapRes("village","Égalité : "+(b&&!S.powersLost?"le Bouc Émissaire est sacrifié.":"personne n'est éliminé."));if(b&&!S.powersLost)kill(b.id,"egalite");else log("Égalité : personne n'est éliminé.");afterVote()}),
+  "vote-none":()=>act(()=>{snapRes("village","Personne n'est éliminé.");log("Le village n'élimine personne.");afterVote()}),
   judge:()=>act(()=>{S.judgeUsed=true;S.day.judgeAgain=true;log("Le Juge Bègue fait son signe : un second vote aura lieu juste après.","warn")}),
   undo:()=>{if(!hist.length)return;S=JSON.parse(hist.pop());S.ui.menu=false;S.ui.confirm=null;saveHist();save();render()},
   hide:()=>ui(()=>S.hide=!S.hide),
@@ -1059,8 +1077,10 @@ const H={
   msel:d=>ui(()=>{S.ui.sel=[+d.id]}),
   "v+":d=>ui(()=>addVote(+d.id,1)),
   "v-":d=>ui(()=>addVote(+d.id,-1)),
-  "v-reset":()=>ui(()=>{S.day.votes={};S.day.pv={};S.day.pvLock=false;S.day.rid=(S.day.rid||0)+1;syncLead()}),
-  "pv-lock":()=>ui(()=>{S.day.pvLock=!S.day.pvLock;syncLead()}),
+  "v-reset":()=>ui(()=>{S.vres=null;S.day.votes={};S.day.pv={};S.day.pvLock=false;S.day.rid=(S.day.rid||0)+1;syncLead()}),
+  "pv-lock":()=>ui(()=>{S.day.pvLock=!S.day.pvLock;if(S.day.pvLock)snapRes("village",null);else S.vres=null;syncLead()}),
+  "cpv-lock":()=>ui(()=>{S.day.cpvLock=!S.day.cpvLock;if(S.day.cpvLock)snapRes("capitaine",null);else S.vres=null;capSync()}),
+  "cap-pick":d=>ui(()=>{S.ui.sel=[+d.id]}),
   "net-start":()=>netStart(),
   "manual-names":()=>ui(()=>{S.ui.manualNames=true}),
   "net-copy":()=>netCopy(),
