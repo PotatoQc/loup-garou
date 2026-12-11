@@ -765,6 +765,8 @@ function swapClick(id){
   if(S.ui.swapFrom!==id){const a=S.seats.indexOf(S.ui.swapFrom),b=S.seats.indexOf(id);[S.seats[a],S.seats[b]]=[S.seats[b],S.seats[a]]}
   S.ui.swapFrom=null;
 }
+const canReroll=()=>S.phase==="game"&&S.cycle&&S.cycle.t==="prep";
+function fixGroups(){if(S.players.some(p=>p.role==="sectaire")){const a=S.players.filter(p=>!p.group);if(a.length)a.forEach((p,j)=>p.group=j%2?"B":"A")}else S.players.forEach(p=>{delete p.group})}
 function distribute(){
   const deck=[];for(const[r,c]of Object.entries(S.counts))for(let i=0;i<c;i++)deck.push(r);shuffle(deck);
   resetGame();
@@ -1093,7 +1095,8 @@ document.addEventListener("change",e=>{const t=e.target;
   else if(t.id==="captainOpt")ui(()=>S.captainOpt=t.checked);
   else if(t.dataset.ci!=null)ui(()=>S.comedien[+t.dataset.ci]=t.value);
   else if(t.dataset.imp!=null){IMP[+t.dataset.imp].role=t.value;render()}
-  else if(t.id==="d-role")act(()=>{const p=P(S.ui.detail);log(`Meneur : ${p.name} passe de ${rn(p.role)} à ${rn(t.value)}.`,"warn");p.role=t.value});
+  else if(t.id==="d-role"){if(!canReroll())return;act(()=>{const p=P(S.ui.detail);log(`Meneur : ${p.name} passe de ${rn(p.role)} à ${rn(t.value)}.`,"warn");p.role=t.value;fixGroups()})}
+  else if(t.id==="d-swap"){if(!canReroll()||t.value==="")return;act(()=>{const p=P(S.ui.detail),q=P(+t.value);log(`Meneur : ${p.name} (${rn(p.role)}) et ${q.name} (${rn(q.role)}) échangent leur rôle.`,"warn");[p.role,q.role]=[q.role,p.role];fixGroups()})}
   else if(t.id==="d-name")act(()=>{const p=P(S.ui.detail);p.name=t.value.trim()||p.name});
 });
 document.addEventListener("input",e=>{const t=e.target;
@@ -1353,7 +1356,9 @@ function rDetail(){
   <div class="det-head">${art(p.role)}<div class="col" style="gap:6px"><h2>${esc(p.name)}</h2><b>${esc(rn(p.role))}</b>${assetsApi?`<button class="btn sm" data-act="photo" data-r="${p.role}">${photoURL(p.role)?"Changer la photo":"Ajouter une photo"} de la carte</button>`:""}</div></div>
   <p class="hint">${esc(roleOf(p.role).d||"")}</p>${extra}
   <label>Nom<input id="d-name" value="${esc(p.name)}"></label>
-  <label>Rôle<select id="d-role">${opts.map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${esc(rn(r))}</option>`).join("")}</select></label>
+  ${canReroll()?`<label>Rôle<select id="d-role">${opts.map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${esc(rn(r))}</option>`).join("")}</select></label>
+  <label>Échanger le rôle avec<select id="d-swap"><option value="">Choisir un joueur…</option>${S.players.filter(q=>q.id!==p.id).map(q=>`<option value="${q.id}">${esc(q.name)} (${esc(rn(q.role))})</option>`).join("")}</select></label>
+  <p class="hint">Les rôles ne sont modifiables que jusqu'à la fin de la distribution des cartes.</p>`:`<p class="hint">🔒 Le rôle ne peut plus être changé : la partie a commencé.</p>`}
   <div class="row">${flags.map(([f,l])=>`<button class="btn sm ${p[f]?"on":""}" data-act="d-flag" data-f="${f}" data-l="${l}">${l}</button>`).join("")}
   ${S.players.some(q=>q.role==="sectaire")?`<button class="btn sm" data-act="d-group">Groupe ${p.group||"A"}</button>`:""}</div>
   <p class="hint">Voisins en vie : ${nb.map(nm).join(" et ")||"aucun"}</p>
