@@ -267,6 +267,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--surface2);b
 .landing{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:460px;margin:0 auto;text-align:center}
 .landing h1{font-size:34px;margin:0}
 .landing .btn{min-height:68px;font-size:20px;width:100%}
+.phb{background:var(--surface2);border:1px solid var(--moon);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .foldbtn{display:none}
 .vchip{display:inline-flex;border:1px solid var(--line);background:var(--surface2);border-radius:999px;overflow:hidden}
 .vchip button{background:none;border:none;padding:6px 12px;font-size:14px}
@@ -676,11 +677,13 @@ const STEPS={
     confirm(v){const h=holderAlive("comedien");if(v<0){log("Le Comédien ne joue aucun rôle.","night");return}const r=S.comedien.splice(v,1)[0];log(`Le Comédien (${h.name}) joue ${rn(r)} cette nuit.`,"night")}},
   voyante:{title:"La Voyante",role:"voyante",kind:"pick",min:1,max:1,filter:p=>p.alive&&p.role!=="voyante",script:"Voyante, réveille-toi. Désigne le joueur dont tu veux connaître la carte… Rendors-toi.",
     confirm(sel){const t=P(sel[0]);log(`La Voyante sonde ${t.name} : ${rn(t.role)}${t.infected?" (infecté)":""}.`,"night");
+      const hv=holderAlive("voyante");S.phRes={key:actKey(),who:hv?hv.id:-1,type:"card",name:t.name,role:t.role,rn:rn(t.role)};
       return voyChoice(t.id)}},
   renard:{title:"Le Renard",role:"renard",kind:"pick",min:1,max:1,filter:p=>p.alive,script:"Renard, réveille-toi. Désigne un joueur : je te dirai si un loup se cache parmi lui et ses deux voisins.",
     dummy:()=>holderAlive("renard")?.foxLost&&"Le Renard a perdu son flair : appel à blanc.",
     confirm(sel){const g=[sel[0],...liveNeighbors(sel[0])];const w=g.some(id=>isWolf(P(id)));const h=holderAlive("renard");if(!w)h.foxLost=true;
       log(`Le Renard flaire ${g.map(id=>P(id).name).join(", ")} : ${w?"un loup s'y cache":"aucun loup, il perd son flair"}.`,"night");
+      S.phRes={key:actKey(),who:h?h.id:-1,type:"text",name:g.map(id=>P(id).name).join(", "),text:w?"Oui, un loup se cache parmi eux.":"Non, aucun loup. Vous perdez votre flair."};
       return `<p>Groupe flairé : <b>${g.map(nm).join(", ")}</b></p><p class="reveal">${w?"Oui, un loup s'y cache":"Non, aucun loup"}</p><p class="${w?"hint":"warn"}">${w?"Le Renard garde son flair (hochez la tête).":"Le Renard perd son pouvoir (secouez la tête)."}</p>`}},
   salvateur:{title:"Le Salvateur",role:"salvateur",kind:"pick",min:1,max:1,filter:p=>p.alive&&p.id!==S.prevProtect,script:"Salvateur, réveille-toi. Qui veux-tu protéger cette nuit ? Rendors-toi.",
     note:()=>S.prevProtect!=null?`<p class="hint">Interdit : ${nm(S.prevProtect)}, protégé·e la nuit dernière.</p>`:"",
@@ -827,7 +830,7 @@ function netStart(){
   if(!code){code=netCode();try{localStorage.setItem(KEY+"-netcode",code)}catch(e){}}
   NET.code=code;FB.onError(netFail);render();
   FB.ready.then(uid=>{NET.uid=uid;return netPublish()}).then(()=>{NET.up=true;NET.err="";
-    FB.joinsOn(NET.code,netJoins);FB.votesOn(NET.code,netVotes);
+    FB.joinsOn(NET.code,netJoins);FB.votesOn(NET.code,netVotes);FB.actsOn(NET.code,netActs);
     setInterval(()=>{if(netAliveRefresh())render()},20000);render()}).catch(netFail);
 }
 function netPublish(){return FB.gameSet(NET.code,{hostUid:NET.uid,started:S.phase==="game",free:netFreeCount(),ts:Date.now()}).catch(e=>{
@@ -863,13 +866,15 @@ function voteOpenNet(){return S.phase==="game"&&!!S.cycle&&S.cycle.t==="day"&&!S
 function netStateFor(id){
   if(S.phase!=="game"){const s=netSlots().find(x=>x.id===id);return {started:false,name:s?s.name:""}}
   const p=P(id);if(!p)return {started:false,name:""};
-  const d=roleOf(p.role),isW=WOLF_ROLES.includes(p.role);
+  const d=roleOf(p.role),isW=WOLF_ROLES.includes(p.role),dealt=dealtNet();
   const role={key:p.role,n:rn(p.role),d:d.d||"",c:camp(p)};
   if(isW)role.mates=S.players.filter(q=>q.id!==id&&WOLF_ROLES.includes(q.role)).map(q=>q.name);
-  if(p.lover){const o=S.players.find(q=>q.lover&&q.id!==id);if(o)role.lover=o.name}
+  if(p.lover&&loversShown()){const o=S.players.find(q=>q.lover&&q.id!==id);if(o)role.lover=o.name}
   const open=voteOpenNet(),pv=pvOf();
   const st={started:true,name:p.name,alive:p.alive,captain:!!p.captain,cycle:cycleLabel(),ph:S.cycle?S.cycle.t:"",role,
-    dead:S.players.filter(q=>!q.alive).map(q=>q.name),winner:winner(),noVote:!!p.noVote};
+    dead:S.players.filter(q=>!q.alive).map(q=>q.name),winner:winner(),noVote:!!p.noVote,night:S.cycle&&S.cycle.t==="night"};
+  if(!dealt){delete st.role;st.dealt=false}
+  const act=netAct(id);if(act)st.act=act;const lk=netLook(id);if(lk)st.look=lk;
   if(open){st.vote={rnd:netRnd(),cands:S.players.filter(q=>q.alive).map(q=>({id:q.id,name:q.name})),mine:pv[id]??null,locked:!!S.day.pvLock,
     reveal:S.day.pvLock?Object.keys(pv).filter(k=>P(+k)&&P(+k).alive).map(k=>({from:P(+k).name,to:P(pv[k])?P(pv[k]).name:"?"})):null}}
   return st}
@@ -902,6 +907,65 @@ function rNet(){
   <p class="hint">Base en ligne : <b>${NET.up?"connectée ✓":"connexion…"}</b></p>${NET.err?`<p class="warn">${esc(NET.err)}</p>`:""}
   <div class="nplist">${slots.map(s=>`<span class="np ${NET.conns[s.id]?"on":""}">${NET.conns[s.id]?"●":"○"} ${esc(s.name)}${NET.seen[s.id]?" ✓":""}${NET.conns[s.id]?` <button class="x" data-act="net-kick" data-id="${s.id}" aria-label="Déconnecter ${esc(s.name)}">×</button>`:""}</span>`).join("")}</div>
   <p class="hint">● connecté · ✓ a vu sa carte. Un joueur qui perd la connexion revient seul en rouvrant la page.</p></section>`}
+
+
+/* ---------- Actions depuis les téléphones ---------- */
+function actKey(){if(S.phase!=="game"||!S.cycle)return"";if(S.pending.length){const x=S.pending[0];return"pend:"+x.t+":"+(x.id??"")}return S.cycle.t+S.cycle.k+":"+curStep()}
+function phOK(){return S.ph&&S.ph.key===actKey()?S.ph:null}
+function phSet(patch){const k=actKey();if(!S.ph||S.ph.key!==k)S.ph={key:k};Object.assign(S.ph,patch)}
+function dealtNet(){return !(S.steps.includes("regles")&&curStep()==="regles")}
+function loversShown(){const i=S.steps.indexOf("amoureux");return !(S.cycle&&S.cycle.t==="night"&&S.cycle.k===1&&i>=0&&S.stepIdx<=i)}
+const candsOf=f=>S.players.filter(f).map(q=>({id:q.id,name:q.name}));
+function stepHolders(st){return st.holdersFn?st.holdersFn():st.role?[holderAlive(st.role)].filter(Boolean):[]}
+function netAct(id){
+  if(S.phase!=="game"||!S.cycle)return null;
+  const key=actKey(),ph=phOK(),mine=ph&&ph.who===id;
+  if(S.pending.length){const x=S.pending[0];
+    if((x.t==="hunter"||x.t==="captain")&&x.id===id)return{key,k:"pick",title:x.t==="hunter"?"Votre dernier tir":"Votre successeur",text:x.t==="hunter"?"Vous êtes éliminé·e. Désignez le joueur que vous emportez avec vous.":"Le Capitaine est mort. Désignez son successeur.",min:1,max:1,none:x.t==="hunter"?"Ne tirer sur personne":"Aucun successeur",cands:candsOf(q=>q.alive&&q.id!==id),sel:mine?ph.sel:null};
+    return null}
+  if(S.result){const r=S.phRes;if(r&&r.key===key&&r.who===id)return{key,k:"res",type:r.type,name:r.name,role:r.role,rn:r.rn,text:r.text};return null}
+  const k=curStep(),st=STEP(k);if(!st||isDummy(k))return null;
+  const hs=stepHolders(st);if(!hs.some(h=>h.id===id))return null;
+  if(k==="loups"){const W=hs,wv=(ph&&ph.wv)||{};
+    return{key,k:"wolves",title:st.title,text:"Mettez-vous d'accord en silence, puis touchez votre victime.",cands:candsOf(q=>q.alive&&!isWolf(q)),none:"Aucune victime",mine:wv[id]??null,votes:W.map(w=>({name:w.name,to:wv[w.id]==null?null:wv[w.id]<0?"Aucune":nm(wv[w.id])}))}}
+  if(k==="sorciere"){const N=S.N,v=N.victim,cl=S.potions.life&&v!=null&&!N.infected;
+    return{key,k:"witch",title:st.title,victim:v!=null&&!N.infected?nm(v):null,canLife:!!cl,canKill:!!S.potions.death,cands:candsOf(q=>q.alive),life:mine?!!ph.life:false,sel:mine?ph.sel:null}}
+  if(st.kind==="pick")return{key,k:"pick",title:st.title,text:phoneText(st),min:val(st.min),max:val(st.max),none:st.none||null,cands:candsOf(st.filter),sel:mine?ph.sel:null};
+  if(st.kind==="choice")return{key,k:"choice",title:st.title,text:phoneText(st),choices:st.choices().map(c=>c.l),mine:mine&&ph.i!=null?ph.i:null};
+  if(st.kind==="info"&&hs.length>1)return{key,k:"info",title:st.title,text:"Réveillez-vous et reconnaissez-vous en silence.",names:hs.filter(h=>h.id!==id).map(h=>h.name)};
+  return null}
+function phoneText(st){const m={cupidon:"Désignez les deux joueurs qui tomberont amoureux.",voyante:"Qui voulez-vous sonder ?",renard:"Désignez un joueur : vous saurez si un loup se cache parmi lui et ses voisins.",salvateur:"Qui voulez-vous protéger cette nuit ?",enfant:"Désignez votre modèle.",gitane:"Voulez-vous utiliser les Spirites ? Si oui, désignez le joueur qui interrogera les morts.",gml:"Désignez une seconde victime.",loupblanc:"Voulez-vous dévorer un loup-garou ?",flute:"Désignez les deux joueurs que vous voulez charmer.",corbeau:"Sur qui voulez-vous jeter le discrédit ?",chienloup:"Voulez-vous rester villageois ou devenir loup-garou ?",infect:"Voulez-vous infecter la victime des loups ?",voleur:"Voulez-vous échanger votre carte avec une carte du centre ?",comedien:"Quelle carte voulez-vous jouer cette nuit ?"};return m[curStep()]||"Faites votre choix."}
+function netLook(id){if(curStep()!=="amoureux"||isDummy("amoureux")||S.cycle.t!=="night"&&S.cycle.t!=="prep")return null;const L=S.players.filter(p=>p.lover),me=P(id);
+  const o=L.find(p=>p.id!==id);return{partner:me&&me.lover&&o?o.name:null}}
+function netActs(map){
+  let ch=false;NET.aseen=NET.aseen||{};
+  for(const tok of Object.keys(map)){const d=map[tok]||{},id=tokId(tok);if(id==null)continue;
+    if(NET.aseen[id]===d.ts)continue;const a=netAct(id);if(!a||a.key!==d.key){continue}NET.aseen[id]=d.ts;
+    const sel=String(d.sel||"").split(",").filter(x=>x!=="").map(Number),ids=a.cands?a.cands.map(c=>c.id):[];
+    if(a.k==="pick"){if(sel.some(s=>!ids.includes(s))||new Set(sel).size!==sel.length||sel.length>a.max||sel.length<a.min)continue;S.ui.sel=sel;phSet({who:id,sel});ch=true}
+    else if(a.k==="witch"){const life=!!d.life&&a.canLife,s=sel.filter(x=>ids.includes(x)).slice(0,a.canKill?1:0);S.ui.life=life;S.ui.sel=s;phSet({who:id,sel:s,life});ch=true}
+    else if(a.k==="wolves"){const t=sel.length?sel[0]:-1;if(t>=0&&!ids.includes(t))continue;const ph=phOK()||(phSet({}),S.ph);ph.wv=ph.wv||{};ph.wv[id]=t;
+      const W=stepHolders(STEP(curStep())),vs=W.map(w=>ph.wv[w.id]);
+      if(vs.every(v=>v!=null)){const c={};vs.forEach(v=>c[v]=(c[v]||0)+1);const m=Math.max(...Object.values(c)),top=Object.keys(c).filter(k=>c[k]===m);
+        if(top.length===1){ph.decided=true;ph.tie=false;S.ui.sel=+top[0]>=0?[+top[0]]:[]}else{ph.decided=false;ph.tie=true;S.ui.sel=[]}}else{ph.decided=false;ph.tie=false}
+      ch=true}
+    else if(a.k==="choice"){const i=Number(d.i);if(!(i>=0&&i<a.choices.length))continue;phSet({who:id,i});ch=true}
+  }
+  if(ch){save();render()}
+}
+function phoneBanner(){
+  if(!NET.peer||S.result)return"";
+  const k=S.pending.length?null:curStep(),ph=phOK();
+  let who=[];
+  if(S.pending.length){const x=S.pending[0];if(x.id!=null&&NET.tokens[x.id]!=null)who=[P(x.id)]}
+  else{const st=STEP(k);if(!st||isDummy(k))return"";who=stepHolders(st).filter(p=>NET.tokens[p.id]!=null)}
+  if(!who.length)return"";
+  if(k==="loups"){const W=stepHolders(STEP(k)),wv=(ph&&ph.wv)||{},n=W.filter(w=>wv[w.id]!=null).length;
+    return `<div class="phb">📱 Loups : <b>${n}</b> / ${W.length} ont voté.${ph&&ph.tie?' <span class="warn">Égalité : choisissez vous-même la victime.</span>':ph&&ph.decided?" Victime retenue à la majorité.":""}</div>`}
+  if(!ph||ph.who==null)return `<div class="phb">📱 En attente du téléphone de <b>${who.map(p=>esc(p.name)).join(", ")}</b>…</div>`;
+  const st=k?STEP(k):null;
+  if(st&&st.kind==="choice"&&ph.i!=null){const c=st.choices()[ph.i];return `<div class="phb">📱 <b>${esc(P(ph.who).name)}</b> a choisi : « ${esc(c.l)} » <button class="btn sm primary" data-act="choice" data-i="${ph.i}">Valider ce choix</button></div>`}
+  return `<div class="phb">📱 <b>${esc(P(ph.who).name)}</b> a répondu ✓ La sélection est reportée ci-dessous.</div>`}
 
 const H={
   n:d=>ui(()=>{S.n=clampN(S.n+ +d.d);S.counts=suggest(S.n)}),
@@ -1218,7 +1282,7 @@ function rPending(x){
     captain:["Succession du Capitaine","Capitaine, désigne ton successeur.","Aucun successeur"],
     knight:["L'épée rouillée","Un loup-garou blessé par l'épée rouillée du Chevalier succombe ce matin…",null],
     bouc:["Le Bouc Émissaire","Bouc Émissaire, désigne qui aura le droit de voter demain.",null]}[x.t];
-  let h=`<div class="eyebrow">Réaction immédiate</div><h2>${T[0]}</h2>${x.id!=null?`<p class="holder">Pour : <b>${nm(x.id)}</b></p>`:""}<p class="script">« ${T[1]} »</p>`;
+  let h=`<div class="eyebrow">Réaction immédiate</div><h2>${T[0]}</h2>${x.id!=null?`<p class="holder">Pour : <b>${nm(x.id)}</b></p>`:""}<p class="script">« ${T[1]} »</p>${phoneBanner()}`;
   if(x.t==="bouc")return h+`<div class="row"><button class="btn primary" data-act="pend-none">C'est noté</button></div>`;
   if(x.t==="knight"){const s=walk(x.from,1,q=>q.alive&&isWolf(q));h+=`<p class="hint">Premier loup vivant à gauche du Chevalier (places suivantes) : <b>${s!=null?nm(s):"aucun"}</b>. Vérifiez le sens selon votre table.</p>`;
     if(!S.players.some(p=>p.alive&&isWolf(p)))return h+`<div class="row"><button class="btn" data-act="pend-none">Plus aucun loup</button></div>`}
@@ -1227,7 +1291,7 @@ function rPending(x){
 function rStep(){
   const k=curStep(),st=STEP(k),dm=isDummy(k);
   const tot=S.steps.length;
-  let h=`<div class="eyebrow">${cycleLabel()} · étape ${S.stepIdx+1} sur ${tot}</div><h2>${esc(st.title)}</h2>${holderLine(st)}<p class="script">« ${esc(st.script)} »</p>`;
+  let h=`<div class="eyebrow">${cycleLabel()} · étape ${S.stepIdx+1} sur ${tot}</div><h2>${esc(st.title)}</h2>${holderLine(st)}<p class="script">« ${esc(st.script)} »</p>${phoneBanner()}`;
   if(dm)return h+`<p class="dummy">${dm}</p><div class="row"><button class="btn primary" data-act="info-next">Continuer</button></div>`;
   if(st.note)h+=`<div class="notes">${st.note()}</div>`;
   if(st.render)h+=st.render();

@@ -34,6 +34,19 @@
             "$other": { ".validate": false }
           }
         },
+        "acts": {
+          ".read": "auth != null && root.child('games/' + $code + '/meta/hostUid').val() === auth.uid",
+          "$tok": {
+            ".read": "auth != null && $tok.length >= 16",
+            ".write": "auth != null && $tok.length >= 16",
+            "key": { ".validate": "newData.isString() && newData.val().length <= 64" },
+            "sel": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "life": { ".validate": "newData.isBoolean()" },
+            "i": { ".validate": "newData.isNumber()" },
+            "ts": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
         "votes": {
           ".read": "auth != null && root.child('games/' + $code + '/meta/hostUid').val() === auth.uid",
           "$tok": {

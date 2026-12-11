@@ -38,5 +38,7 @@ window.FB = {
   cardDel: (c, t) => w(() => remove(P(c, "cards", t))),
   cardOn: (c, t, cb) => on(P(c, "cards", t), cb),
   votesOn: (c, cb) => on(P(c, "votes"), v => cb(v || {})),
+  actsOn: (c, cb) => on(P(c, "acts"), v => cb(v || {})),
+  actPut: (c, t, d) => w(() => set(P(c, "acts", t), d)),
   votePut: (c, t, d) => w(() => update(P(c, "votes", t), d)),
 };
