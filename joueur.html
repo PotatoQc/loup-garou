@@ -112,6 +112,8 @@ function actHTML(a){
   if(a.k==="res"){if(a.type==="card")return `<div class="card act"><b>${esc(a.name)} est…</b><div class="cardbox"><span class="initial">${esc((a.rn||"?").charAt(0))}</span><img src="cartes/${encodeURIComponent(a.role)}.jpg" alt="" onerror="this.remove()"></div><h2 class="rname">${esc(a.rn)}</h2></div>`;
     return `<div class="card act"><b>Votre flair</b><p class="hint">${esc(a.name)}</p><p class="big">${esc(a.text)}</p></div>`}
   return ""}
+function vpick(id){const st=V.st;if(!st||!st.vote||st.vote.locked)return;V.vp={rnd:st.vote.rnd,id};draw()}
+function vconfirm(){const st=V.st;if(!st||!st.vote||st.vote.locked||!V.vp||V.vp.rnd!==st.vote.rnd)return;vote(V.vp.id)}
 function vote(id){const st=V.st;if(!st||!st.vote||st.vote.locked)return;st.vote.mine=id;draw();FB.votePut(code,tok,{target:id,rnd:st.vote.rnd,ts:Date.now()}).catch(e=>{V.msg=errText(e);draw()})}
 function draw(){
   const s=V.step;let h=`<div class="top"><h1>Loup-Garou</h1>${V.st&&V.st.cycle?`<span class="pill">${esc(V.st.cycle)}</span>`:""}</div>`;
@@ -131,7 +133,7 @@ function draw(){
       if(!V.reveal)h+=`<button class="cardbox back" data-a="reveal" style="text-align:center">Touchez pour voir<br>votre carte</button><p class="hint" style="text-align:center">Assurez-vous que personne ne regarde.</p>`;
       else h+=`<div class="cardbox c-${esc(r.c)}" data-a="hide"><span class="initial">${esc(r.n.charAt(0))}</span><img src="${V.photo?esc(V.photo):"cartes/"+encodeURIComponent(r.key)+".jpg"}" alt="" onerror="this.remove()"></div><h2 class="rname">${esc(r.n)}</h2><p class="camp ${esc(r.c)}">${r.c==="loup"?"Camp des loups":r.c==="solo"?"Solitaire":"Camp du village"}</p><p class="hint" style="text-align:center">${esc(r.d)}</p>${r.mates&&r.mates.length?`<div class="card"><b>Vos alliés loups</b><div>${r.mates.map(esc).join(", ")}</div></div>`:""}${r.lover?`<div class="card"><b>♥ Vous êtes amoureux·se de</b><div>${esc(r.lover)}</div></div>`:""}<button data-a="hide">Cacher la carte</button>`;
       if(st.res){const t=st.res,mx=Math.max(1,...t.tally.map(x=>x.n));h+=`<div class="card res"><b>Résultat : ${esc(t.title)}</b>${t.outcome?`<p class="big">${esc(t.outcome)}</p>`:""}<div class="tally">${t.tally.map(x=>`<div class="bar"><span>${esc(x.name)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join("")||'<p class="hint">Aucune voix.</p>'}</div>${t.rows.length?`<details><summary>Qui a voté pour qui</summary><div class="rev">${t.rows.map(x=>`<span>${esc(x.from)} → ${esc(x.to)}</span>`).join("")}</div></details>`:""}</div>`}
-      if(st.vote&&st.alive&&!st.noVote){const v=st.vote;h+=`<div class="card"><b>${esc(v.title||"Vote du village")}</b><p class="hint">${v.locked?"Le vote est fermé.":esc(v.txt||"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture.")}</p><div class="cands">${v.cands.map(c=>`<button class="${v.mine===c.id?"sel":""}" data-a="vote" data-id="${c.id}" ${v.locked?"disabled":""}>${v.mine===c.id?"✓ ":""}${esc(c.name)}</button>`).join("")}</div></div>`}
+      if(st.vote&&st.alive&&!st.noVote){const v=st.vote;h+=`<div class="card"><b>${esc(v.title||"Vote du village")}</b><p class="hint">${v.locked?"Le vote est fermé.":esc(v.txt||"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture.")}</p><div class="cands">${v.cands.map(c=>{const s=(V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine)===c.id;return `<button class="${s?"sel":""}" data-a="vpick" data-id="${c.id}" ${v.locked?"disabled":""}>${s?"✓ ":""}${esc(c.name)}</button>`}).join("")}</div>${(()=>{if(v.locked)return"";const sel=V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine,done=v.mine!=null&&v.mine===sel;return `<button class="primary" data-a="vconfirm" ${sel==null||done?"disabled":""}>${done?"Vote envoyé ✓":"Confirmer mon vote"}</button>${done?'<p class="hint">Vous pouvez encore changer de choix, puis reconfirmer.</p>':""}`})()}</div>`}
       else if(st.vote&&st.noVote&&st.alive)h+=`<div class="card"><p>Vous ne votez plus.</p></div>`;
       if(st.dead&&st.dead.length)h+=`<p class="hint">Morts : ${st.dead.map(esc).join(", ")}</p>`}}
   else h+=`<div class="card"><p>Chargement…</p></div>`;
@@ -150,6 +152,8 @@ $.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.dis
   else if(a==="achoice")sendAct({i:+b.dataset.i});
   else if(a==="reveal"){V.reveal=true;FB.joinPut(code,tok,{seen:true,ts:Date.now()}).catch(()=>{});draw()}
   else if(a==="hide"){V.reveal=false;draw()}
+  else if(a==="vpick")vpick(+b.dataset.id);
+  else if(a==="vconfirm")vconfirm();
   else if(a==="vote")vote(+b.dataset.id)});
 $.addEventListener("input",e=>{if(e.target.id==="code")e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"")});
 let WL=null;function wake(){try{if(navigator.wakeLock&&document.visibilityState==="visible")navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}catch(e){}}
