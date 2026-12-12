@@ -602,9 +602,12 @@ function buildNight(k){
 function startNight(k){
   S.prevProtect=S.N?S.N.protect:null;
   S.cycle={t:"night",k};S.N={victim:null,protect:null,saved:false,witchKill:null,infected:false,gml:null,white:null,spirit:null};
-  S.raven=null;S.vres=null;S.steps=buildNight(k);S.stepIdx=0;S.ui.sel=[];S.ui.life=false;
+  S.raven=null;S.vres=null;S.steps=buildNight(k);S.stepIdx=0;S.ui.sel=[];S.ui.life=false;S.ui.pf=false;
   log("La nuit tombe.","phase");
 }
+function loupsRender(){const pf=holderAlive("petitefille");
+  const b=pf&&!S.powersLost?`<div class="col"><button class="btn ${S.ui.pf?"danger on":""}" data-act="pf-seen">${S.ui.pf?"✓ ":""}La Petite Fille (${esc(pf.name)}) a été vue par les loups</button>${S.ui.pf?`<p class="warn">Les loups la dévorent : elle meurt à la place de la victime désignée.</p>`:""}</div>`:"";
+  return b+pickUI(0,1,"Aucune victime")}
 function resolveNight(){
   const N=S.N,D=[];const add=(id,cause)=>{if(id!=null&&!D.some(x=>x.id===id))D.push({id,cause})};
   if(N.victim!=null){const v=P(N.victim);
@@ -695,7 +698,10 @@ const STEPS={
   loups:{title:"Les Loups-Garous",kind:"pick",min:0,max:1,none:"Aucune victime",filter:p=>p.alive&&!isWolf(p),script:"Loups-Garous, réveillez-vous. Mettez-vous d'accord et désignez votre victime. Rendormez-vous.",
     holdersFn:()=>S.players.filter(p=>p.alive&&isWolf(p)),dummy:()=>!S.players.some(p=>p.alive&&isWolf(p))&&"Plus aucun loup en vie.",
     note(){const pf=holderAlive("petitefille");return pf&&!S.powersLost?`<p class="hint">La Petite Fille (${esc(pf.name)}) peut espionner en entrouvrant les yeux.</p>`:""},
-    confirm(sel){if(sel.length){S.N.victim=sel[0];log(`Les loups désignent ${P(sel[0]).name}.`,"night")}else log("Les loups ne désignent personne.","night")}},
+    render:loupsRender,
+    confirm(sel){if(sel.length){S.N.victim=sel[0];log(`Les loups désignent ${P(sel[0]).name}.`,"night")}else log("Les loups ne désignent personne.","night");
+      const pf=holderAlive("petitefille");
+      if(S.ui.pf&&pf&&!S.powersLost){const o=S.N.victim;S.N.victim=pf.id;log(`La Petite Fille (${pf.name}) a été repérée par les loups : elle est dévorée${o!=null&&o!==pf.id?` à la place de ${P(o).name}`:""}.`,"night")}S.ui.pf=false}},
   infect:{title:"L'Infect Père des Loups",role:"infect",kind:"choice",script:"Infect Père des Loups, veux-tu infecter la victime ? Lève le pouce si oui. Rendors-toi.",
     dummy:()=>S.infectUsed?"Infection déjà utilisée : appel à blanc.":S.N.victim==null?"Pas de victime à infecter : appel à blanc.":false,
     note:()=>`<p>Victime des loups : <b>${nm(S.N.victim)}</b> (${esc(rn(P(S.N.victim).role))}).</p>`,
@@ -1017,6 +1023,7 @@ const H={
   open:d=>ui(()=>S.ui.detail=+d.id),
   distribute:()=>act(distribute),
   "pick-ok":()=>act(()=>{const sel=S.ui.sel.slice();S.ui.sel=[];doConfirm(sel)}),
+  "pf-seen":()=>ui(()=>{S.ui.pf=!S.ui.pf}),
   "pick-none":()=>act(()=>{S.ui.sel=[];S.ui.life=false;doConfirm([])}),
   "info-next":()=>act(()=>{if(isDummy(curStep())){log(`${STEP(curStep()).title} : appel à blanc.`);next()}else doConfirm()}),
   choice:d=>act(()=>{const st=STEP(curStep());doConfirm(st.choices()[+d.i].v)}),
