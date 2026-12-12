@@ -581,6 +581,7 @@ function winner(){
   if(lb&&A.length===1)return"Le Loup-Garou Blanc";
   if(!W.length&&!lb)return(fl||sec)?null:"Le Village";
   if(!lb&&A.every(isWolf))return"Les Loups-Garous";
+  if(!lb&&!fl&&!sec&&!S.pending.length&&W.length>=A.length-W.length)return"Les Loups-Garous";
   return null;
 }
 
