@@ -137,6 +137,33 @@ button.primary{border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,25
 body[data-theme=night] .pill{border-color:#8da0ff;color:#c9d3ff}
 body[data-theme=day] .pill{border-color:#a3261a}
 .rtable button.seat.sel,.rtable button.seat{background:none!important;box-shadow:none;border:0}
+
+/* ===== Résultats de vote ===== */
+.res{position:relative;overflow:hidden;gap:10px}
+.res .rt{font:400 15px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);text-align:center}
+.hero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 0 8px}
+.hero svg{width:92px;height:92px;color:var(--accent);filter:drop-shadow(0 0 16px var(--glow))}
+.hero.elim svg{color:var(--loup)}.hero.tie svg,.hero.none svg{color:var(--muted)}
+.hero .who2{font:400 42px/1.1 var(--fd);overflow-wrap:anywhere}
+.hero .sub{font-size:22px;color:var(--muted)}
+.mebox{margin-top:8px;padding:12px 18px;border-radius:8px;background:color-mix(in srgb,var(--accent) 22%,transparent);border:2px solid var(--accent);font:400 26px/1.15 var(--fd);color:var(--ink)}
+.mebox small{display:block;font:500 18px var(--fb);color:var(--muted);margin-top:2px}
+.mebox.bad{background:color-mix(in srgb,var(--loup) 18%,transparent);border-color:var(--loup)}
+.res.me{box-shadow:0 0 0 2px var(--accent),0 0 36px var(--glow)}
+.bar.top{outline:2px solid var(--accent);outline-offset:1px}.bar.top b{color:var(--accent);font-size:22px}
+.bar span{font-weight:700}
+.anim .hero svg{animation:rdrop .9s cubic-bezier(.2,1.5,.4,1) both}
+.anim .who2{animation:rup .7s .35s both}.anim .sub{animation:rup .7s .55s both}.anim .mebox{animation:rpop .6s .9s cubic-bezier(.2,1.6,.4,1) both}
+.anim .bar i{transform-origin:left;animation:rgrow .9s .3s both}
+.anim.me{animation:rglow 1.4s ease-out both}
+@keyframes rdrop{from{transform:translateY(-70px) scale(.5) rotate(-14deg);opacity:0}}
+@keyframes rup{from{opacity:0;transform:translateY(12px)}}
+@keyframes rpop{from{opacity:0;transform:scale(.7)}}
+@keyframes rgrow{from{transform:scaleX(0)}}
+@keyframes rglow{from{box-shadow:0 0 0 2px var(--accent),0 0 0 rgba(0,0,0,0)}50%{box-shadow:0 0 0 2px var(--accent),0 0 60px var(--accent)}}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:2}
+.confetti span{position:absolute;top:-14px;left:calc(var(--i)*7.2% + 2%);width:8px;height:14px;border-radius:2px;background:var(--c);opacity:0;animation:rfall 2.4s calc(var(--i)*.08s) ease-in both}
+@keyframes rfall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(340px) rotate(620deg)}}
 </style>
 </head>
 <body>
@@ -229,6 +256,23 @@ function actHTML(a){
 function vpick(id){const st=V.st;if(!st||!st.vote||st.vote.locked)return;V.vp={rnd:st.vote.rnd,id};draw()}
 function vconfirm(){const st=V.st;if(!st||!st.vote||st.vote.locked||!V.vp||V.vp.rnd!==st.vote.rnd)return;vote(V.vp.id)}
 function vote(id){const st=V.st;if(!st||!st.vote||st.vote.locked)return;st.vote.mine=id;draw();FB.votePut(code,tok,{target:id,rnd:st.vote.rnd,ts:Date.now()}).catch(e=>{V.msg=errText(e);draw()})}
+
+const RI={cap:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 48 4 20l15 13 13-21 13 21 15-13-4 28z" fill="currentColor" fill-opacity=".25"/><path d="M10 55h44"/><circle cx="32" cy="10" r="2.5" fill="currentColor"/></svg>',
+ elim:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16 56V26a16 16 0 0 1 32 0v30z" fill="currentColor" fill-opacity=".2"/><path d="M32 24v16M25 31h14"/><path d="M10 56h44"/></svg>',
+ tie:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M32 8v44M18 54h28M10 20h44"/><path d="M10 20 2 38h16zM54 20l-8 18h16z" fill="currentColor" fill-opacity=".2"/></svg>',
+ none:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M32 6l20 8v14c0 14-8 22-20 30C20 50 12 42 12 28V14z" fill="currentColor" fill-opacity=".2"/><path d="m22 31 7 7 13-14"/></svg>'};
+function resHTML(t,st){
+  if(V.resId!==t.id){V.resId=t.id;V.resT0=Date.now()}
+  const anim=Date.now()-V.resT0<1600,mx=Math.max(1,...t.tally.map(x=>x.n)),me=!!t.who&&st.name===t.who;
+  const tone=t.tone&&t.outcome?t.tone:"";
+  let hero="";
+  if(tone){
+    const big=tone==="cap"?esc(t.who):tone==="elim"&&t.who?esc(t.who):"";
+    const sub=tone==="cap"?"est élu·e Capitaine":tone==="elim"?(t.who?"est éliminé·e par le village":esc(t.outcome)):esc(t.outcome);
+    hero=`<div class="hero ${tone} ${me?"me":""}">${RI[tone]||""}${big?`<div class="who2">${big}</div>`:""}<div class="sub">${sub}</div>${me&&tone==="cap"?`<div class="mebox">★ Vous êtes le Capitaine<br><small>Votre voix compte double.</small></div>`:""}${me&&tone==="elim"?`<div class="mebox bad">Vous êtes éliminé·e<br><small>Vous pouvez encore observer en silence.</small></div>`:""}</div>`}
+  const conf=anim&&tone==="cap"?`<div class="confetti" aria-hidden="true">${Array.from({length:14},(_,i)=>`<span style="--i:${i};--c:${["#f0c75e","#ff7a68","#5fe0b0","#c09cff","#fff3c4"][i%5]}"></span>`).join("")}</div>`:"";
+  const top=t.tally.length&&t.tally[0].n===mx?mx:0;
+  return `<div class="card res ${anim?"anim":""} ${me?"me":""}">${conf}<b class="rt">Résultat : ${esc(t.title)}</b>${hero}${!tone&&t.outcome?`<p class="big">${esc(t.outcome)}</p>`:""}<div class="tally">${t.tally.map(x=>`<div class="bar ${x.n===top?"top":""}"><span>${esc(x.name)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join("")||'<p class="hint">Aucune voix.</p>'}</div>${t.rows.length?`<details><summary>Qui a voté pour qui</summary><div class="rev">${t.rows.map(x=>`<span>${esc(x.from)} → ${esc(x.to)}</span>`).join("")}</div></details>`:""}</div>`}
 function draw(){
   const s=V.step,S0=V.st,theme=S0&&S0.started&&s==="play"?(S0.winner?"day":S0.ph==="night"?"night":S0.ph==="day"?"day":"dusk"):"dusk";
   document.body.dataset.theme=theme;
@@ -255,7 +299,7 @@ function draw(){
       const roleH=h;h=pre;
       if(st.vote&&st.alive&&!st.noVote){const v=st.vote;h+=`<div class="card"><b>${esc(v.title||"Vote du village")}</b><p class="hint">${v.locked?"Le vote est fermé.":esc(v.txt||"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture.")}</p>${rtable(v.cands,c=>(V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine)===c.id,"vpick",{dis:v.locked,mid:"Votre vote"})}${(()=>{if(v.locked)return"";const sel=V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine,done=v.mine!=null&&v.mine===sel;return `<button class="primary" data-a="vconfirm" ${sel==null||done?"disabled":""}>${done?"Vote envoyé ✓":"Confirmer mon vote"}</button>${done?'<p class="hint">Vous pouvez encore changer de choix, puis reconfirmer.</p>':""}`})()}</div>`}
       else if(st.vote&&st.noVote&&st.alive)h+=`<div class="card"><p>Vous ne votez plus.</p></div>`;
-      if(st.res){const t=st.res,mx=Math.max(1,...t.tally.map(x=>x.n));h+=`<div class="card res"><b>Résultat : ${esc(t.title)}</b>${t.outcome?`<p class="big">${esc(t.outcome)}</p>`:""}<div class="tally">${t.tally.map(x=>`<div class="bar"><span>${esc(x.name)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join("")||'<p class="hint">Aucune voix.</p>'}</div>${t.rows.length?`<details><summary>Qui a voté pour qui</summary><div class="rev">${t.rows.map(x=>`<span>${esc(x.from)} → ${esc(x.to)}</span>`).join("")}</div></details>`:""}</div>`}
+      if(st.res)h+=resHTML(st.res,st);
       h+=roleH;
       if(st.dead&&st.dead.length&&st.ph!=="day")h+=`<p class="hint">Morts : ${st.dead.map(esc).join(", ")}</p>`}}
   else h+=`<div class="card"><p>Chargement…</p></div>`;

@@ -959,7 +959,7 @@ const STEPS={
     confirm(){log("Présentation des joueurs : chacun a annoncé un rôle (vrai ou faux).")}},
   capitaine:{title:"Élection du Capitaine",kind:"pick",min:1,max:1,filter:p=>p.alive,script:"Le village doit élire son Capitaine. Sa voix comptera double lors des votes.",
     render:capRender,
-    confirm(sel){snapRes("capitaine",`${P(sel[0]).name} est élu·e Capitaine`);P(sel[0]).captain=true;log(`${P(sel[0]).name} est élu·e Capitaine.`)}},
+    confirm(sel){snapRes("capitaine",`${P(sel[0]).name} est élu·e Capitaine`,P(sel[0]).name,"cap");P(sel[0]).captain=true;log(`${P(sel[0]).name} est élu·e Capitaine.`)}},
   vote:{title:"Le vote du village",kind:"pick",min:1,max:1,filter:p=>p.alive,script:"Le village débat, puis vote. Qui sera éliminé ?",render:voteRender},
   crepuscule:{title:"La nuit tombe",kind:"info",script:"Le village s'endort. Tout le monde ferme les yeux.",btn:()=>`Commencer la nuit ${S.cycle.k+1}`}
 };
@@ -1033,11 +1033,11 @@ function cpvOf(){if(S.day&&!S.day.cpv)S.day.cpv={};return (S.day&&S.day.cpv)||{}
 function capCount(id){let c=0;const v=cpvOf();for(const k in v)if(v[k]===id&&P(+k)&&P(+k).alive)c++;return c}
 function capLeaders(){let m=0,L=[];for(const p of S.players){if(!p.alive)continue;const c=capCount(p.id);if(c>m){m=c;L=[p.id]}else if(c===m&&c>0)L.push(p.id)}return{m,L}}
 function capSync(){const{L}=capLeaders();S.ui.sel=L.length===1?[L[0]]:[]}
-function snapRes(kind,outcome){
+function snapRes(kind,outcome,who,tone){
   const cap=kind==="capitaine",pv=cap?cpvOf():pvOf();
   const rows=Object.keys(pv).filter(k=>P(+k)&&P(+k).alive&&P(pv[k])).map(k=>({from:P(+k).name,to:P(pv[k]).name}));
   const tally=S.players.filter(p=>p.alive).map(p=>({name:p.name,n:cap?capCount(p.id):voteCount(p.id)})).filter(t=>t.n>0).sort((a,b)=>b.n-a.n);
-  S.vres={kind,title:cap?"Élection du Capitaine":"Vote du village",rows,tally,outcome:outcome||"",id:(S.vres&&S.vres.kind===kind&&!outcome?S.vres.id:Date.now())}}
+  S.vres={kind,title:cap?"Élection du Capitaine":"Vote du village",rows,tally,outcome:outcome||"",who:who||"",tone:outcome?(tone||""):"",id:(S.vres&&S.vres.kind===kind&&!outcome?S.vres.id:Date.now())}}
 function capRender(){
   const {m,L}=capLeaders(),pv=cpvOf(),n=Object.keys(pv).filter(k=>P(+k)&&P(+k).alive).length,tot=S.players.filter(p=>p.alive&&NET.conns[p.id]).length;
   const rows=S.seats.map(id=>P(id)).filter(p=>p.alive).map(p=>{const c=capCount(p.id);return `<span class="vchip ${c?"has":""} ${c&&c===m?"lead":""}"><button data-act="cap-pick" data-id="${p.id}">${esc(p.name)}${c?`<b class="num">${c}</b>`:""}</button></span>`}).join("");
@@ -1342,14 +1342,14 @@ const H={
   "t-reset":()=>{timerReset();render()},
   "pend-ok":()=>act(()=>{const x=S.pending.shift(),t=S.ui.sel[0];S.ui.sel=[];resolvePending(x,t)}),
   "pend-none":()=>act(()=>{const x=S.pending.shift();S.ui.sel=[];resolvePending(x,null)}),
-  "vote-elim":()=>act(()=>{const t=S.ui.sel[0];snapRes("village",`${nm(t)} est éliminé·e par le village.`);S.ui.sel=[];const sv=holderAlive("servante");
+  "vote-elim":()=>act(()=>{const t=S.ui.sel[0];snapRes("village",`${nm(t)} est éliminé·e par le village.`,P(t).name,"elim");S.ui.sel=[];const sv=holderAlive("servante");
     if(sv&&sv.id!==t&&!sv.lover&&!S.powersLost){S.ui.servante=t;return}voteKill(t)}),
   "servante-yes":()=>act(()=>{const t=S.ui.servante;S.ui.servante=null;const sv=holderAlive("servante");const old=P(t).role;
     log(`La Servante Dévouée (${sv.name}) se révèle et prend le rôle de ${P(t).name} : ${rn(old)}.`,"warn");
     P(t).role="servante";sv.role=old;kill(t,"vote");afterVote()}),
   "servante-no":()=>act(()=>{const t=S.ui.servante;S.ui.servante=null;voteKill(t)}),
-  "vote-tie":()=>act(()=>{const b=holderAlive("bouc");snapRes("village","Égalité : "+(b&&!S.powersLost?"le Bouc Émissaire est sacrifié.":"personne n'est éliminé."));if(b&&!S.powersLost)kill(b.id,"egalite");else log("Égalité : personne n'est éliminé.");afterVote()}),
-  "vote-none":()=>act(()=>{snapRes("village","Personne n'est éliminé.");log("Le village n'élimine personne.");afterVote()}),
+  "vote-tie":()=>act(()=>{const b=holderAlive("bouc");snapRes("village","Égalité : "+(b&&!S.powersLost?"le Bouc Émissaire est sacrifié.":"personne n'est éliminé."),b&&!S.powersLost?b.name:"",b&&!S.powersLost?"elim":"tie");if(b&&!S.powersLost)kill(b.id,"egalite");else log("Égalité : personne n'est éliminé.");afterVote()}),
+  "vote-none":()=>act(()=>{snapRes("village","Personne n'est éliminé.","","none");log("Le village n'élimine personne.");afterVote()}),
   judge:()=>act(()=>{S.judgeUsed=true;S.day.judgeAgain=true;log("Le Juge Bègue fait son signe : un second vote aura lieu juste après.","warn")}),
   undo:()=>{if(!hist.length)return;S=JSON.parse(hist.pop());S.ui.menu=false;S.ui.confirm=null;saveHist();save();render()},
   hide:()=>ui(()=>S.hide=!S.hide),
