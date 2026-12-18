@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Loup-Garou · Joueur</title>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Cormorant+Garamond:wght@500;600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--fd:'IM Fell English SC',Georgia,serif;--fb:'Alegreya Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
---bg1:#0e1220;--bg2:#1a2038;--surface:rgba(30,37,62,.78);--surface2:rgba(52,62,98,.72);--line:rgba(165,178,235,.24);--ink:#eeebf8;--muted:#a9afca;--accent:#e6cb8c;--accent2:#c9a54e;--accent-ink:#1b1608;--loup:#ff8d7c;--village:#92d3a3;--solo:#c6a9f4;--shadow:0 12px 32px rgba(0,0,0,.38);--glow:rgba(230,203,140,.16)}
-body[data-theme=night]{--bg1:#04061a;--bg2:#0c1233;--surface:rgba(15,21,52,.82);--surface2:rgba(34,45,96,.66);--line:rgba(132,152,255,.22);--ink:#e6eaff;--muted:#8f9acb;--accent:#aebfff;--accent2:#7f95f0;--accent-ink:#070c2a;--glow:rgba(140,162,255,.22)}
-body[data-theme=day]{color-scheme:light;--bg1:#fff4d9;--bg2:#f5d596;--surface:rgba(255,253,246,.94);--surface2:rgba(255,236,196,.95);--line:rgba(160,105,30,.28);--ink:#3a2910;--muted:#6b5230;--accent:#9c4208;--accent2:#b34f0b;--accent-ink:#fff8ec;--loup:#b3261e;--village:#2c7447;--solo:#6a46b4;--shadow:0 12px 28px rgba(130,75,10,.2);--glow:rgba(255,196,90,.45)}
+:root{color-scheme:dark;--fd:'IM Fell English SC',Georgia,serif;--fb:'Cormorant Garamond',Georgia,serif;
+--bg1:#2a2016;--bg2:#0f0b08;--surface:rgba(27,21,15,.94);--surface2:rgba(46,36,26,.92);--line:rgba(217,180,92,.5);--ink:#f0e4c6;--muted:#c0af85;--accent:#d9b45c;--accent2:#b8923a;--accent-ink:#1b1305;--loup:#ff8d7c;--village:#9ccf9f;--solo:#c6a9f4;--shadow:0 12px 32px rgba(0,0,0,.5);--glow:rgba(217,180,92,.2);--seal:linear-gradient(180deg,#b02c1d,#6e140c);--seal-ink:#fbe9cc}
+body[data-theme=night]{--bg1:#1a1710;--bg2:#070605;--surface:rgba(20,16,11,.95);--surface2:rgba(40,31,22,.92);--line:rgba(217,180,92,.46);--ink:#f0e4c6;--muted:#b9a982;--accent:#d9b45c;--accent2:#b8923a;--accent-ink:#1b1305;--glow:rgba(217,180,92,.18)}
+body[data-theme=day]{color-scheme:light;--bg1:#f1e2b8;--bg2:#d9bf86;--surface:rgba(246,235,203,.97);--surface2:rgba(236,220,178,.97);--line:rgba(110,80,35,.6);--ink:#3a2812;--muted:#665028;--accent:#8b1a12;--accent2:#a3261a;--accent-ink:#fbf1d6;--loup:#a8261a;--village:#2b6a3b;--solo:#6a46b4;--shadow:0 10px 24px rgba(90,60,20,.25);--glow:rgba(255,230,160,.6)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
 body{background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:18px/1.45 var(--fb);padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left));-webkit-tap-highlight-color:transparent;transition:color .6s}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .8s}
-body[data-theme=night]::before{opacity:1;background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1.2px 1.2px at 78% 12%,#fffb 50%,transparent 51%),radial-gradient(1.4px 1.4px at 44% 32%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 90% 44%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 25% 66%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 62% 80%,#fff8 50%,transparent 51%),radial-gradient(1.3px 1.3px at 8% 90%,#fff6 50%,transparent 51%),radial-gradient(1.1px 1.1px at 70% 58%,#fff8 50%,transparent 51%)}
+body[data-theme=night]::before{opacity:1;background:radial-gradient(90% 55% at 50% -8%,var(--glow),transparent 70%),repeating-linear-gradient(45deg,rgba(217,180,92,.035) 0 2px,transparent 2px 18px)}
 body[data-theme=day]::before{opacity:1;background:radial-gradient(60vmax 38vmax at 90% -6%,var(--glow),transparent 62%)}
 body[data-theme=dusk]::before{opacity:1;background:radial-gradient(70vmax 40vmax at 50% -8%,var(--glow),transparent 65%)}
 main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 0 56px;display:flex;flex-direction:column;gap:14px;animation:rise .45s ease both}
@@ -72,6 +72,47 @@ input.nm{font-size:22px;letter-spacing:0;text-transform:none}
 .dayhead h2{font:400 26px var(--fd);color:var(--accent)}
 details summary{cursor:pointer;color:var(--accent);min-height:44px;display:flex;align-items:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Grimoire enluminé ===== */
+body{font:500 20px/1.35 var(--fb)}
+.hint{font-size:18px}
+h1::before,h1::after{content:"❦";font-size:.65em;margin:0 .45em;opacity:.75}
+.pill{border-radius:4px}
+.card{border-radius:8px;padding:20px;outline:1px solid var(--line);outline-offset:-6px}
+button{border-radius:6px;font-weight:700;font-size:19px}
+button.primary{background:var(--seal);color:var(--seal-ink);border:1px solid #3d0a05;font-size:20px;box-shadow:inset 0 1px 0 rgba(255,154,138,.35),0 3px 0 #3d0a05;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+button:disabled.primary{opacity:.5}
+input{border-radius:6px;font-weight:600}
+.cardbox{border-radius:6px;border-width:3px;outline:1px solid var(--line);outline-offset:5px;margin:6px 0}
+.cardbox.back{font-size:28px;border-color:var(--line)}
+.rname{font-size:38px}
+.bar{border-radius:4px}
+.chips span{border-radius:4px}
+.dayhead h2,.night p{font-weight:400}
+/* explication du rôle */
+.expl{gap:10px}
+.expl .eb{font:400 14px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
+.expl p{margin:0}.expl dl{margin:0;display:flex;flex-direction:column;gap:10px}
+.expl dt{font:400 15px var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.expl dd{margin:2px 0 0;font-size:20px;line-height:1.35}
+.expl .tip{border-left:3px solid var(--accent);padding-left:10px;font-style:italic;color:var(--muted)}
+/* table ronde */
+.rtable{position:relative;width:min(100%,380px);aspect-ratio:1/1;margin:4px auto 8px;display:block!important}
+.rtable::before{content:"";position:absolute;inset:14%;border-radius:50%;border:1px dashed var(--line);background:radial-gradient(circle,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%);pointer-events:none}
+.rtable .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34%;text-align:center;font:400 20px/1.15 var(--fd);color:var(--accent);pointer-events:none;overflow-wrap:anywhere}
+.rtable .mid small{display:block;font:500 15px var(--fb);color:var(--muted)}
+.rtable button.seat{position:absolute;transform:translate(-50%,-50%);width:66px;min-height:64px;padding:2px;background:none;border:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;box-shadow:none}
+.rtable button.seat:active:not(:disabled){transform:translate(-50%,-50%) scale(.95)}
+.rtable .seat .av{width:44px;height:44px;border:2px solid var(--line);background:var(--surface);font-size:21px}
+.rtable .seat .sn{font-size:14px;line-height:1.05;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rtable .seat.sel .av{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 30%,var(--surface));box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+.rtable .seat.sel .sn{color:var(--accent);font-weight:700}
+.rtable .seat:disabled{opacity:.6}
+.cands.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cands.tiles button{flex-direction:column;text-align:center;gap:4px;min-height:80px;justify-content:center}
+.sim .rtable{width:min(100%,300px)}
+.sim .rtable button.seat{width:56px;min-height:56px}.sim .rtable .seat .av{width:38px;height:38px}
+.sim .rtable .seat .sn{font-size:12px;max-width:56px}
 </style>
 </head>
 <body>
@@ -142,13 +183,20 @@ function joinName2(name){
 }
 function sendAct(o){const a=V.st&&V.st.act;if(!a)return;FB.actPut(code,tok,{key:a.key,ts:Date.now(),...o}).then(()=>{V.sent=true;draw()}).catch(e=>{V.msg=errText(e);draw()})}
 function tog(id){const a=V.st.act;V.none=false;V.sel=V.sel||[];const i=V.sel.indexOf(id);if(i>=0)V.sel.splice(i,1);else{if(a.max===1)V.sel=[id];else if(V.sel.length<a.max)V.sel.push(id)}V.sent=false;draw()}
+function rtable(cands,isSel,act,o){o=o||{};const n=cands.length;
+  if(n>20)return `<div class="cands tiles" role="group">${cands.map(c=>`<button class="${isSel(c)?"sel":""}" data-a="${act}" data-id="${c.id}" aria-pressed="${isSel(c)}" ${o.dis?"disabled":""}>${av(c.name)}<span class="t">${esc(c.name)}</span></button>`).join("")}</div>`;
+  const rings=n<=14?[n]:[Math.ceil(n*.6),n-Math.ceil(n*.6)];let i=0,h="";
+  rings.forEach((m,ri)=>{const R=rings.length===1?(n<=6?36:40):(ri?21:41);for(let k=0;k<m;k++){const c=cands[i++],a=-Math.PI/2+k*2*Math.PI/m+(ri?Math.PI/m:0);
+    h+=`<button class="seat ${isSel(c)?"sel":""}" style="left:${(50+R*Math.cos(a)).toFixed(2)}%;top:${(50+R*Math.sin(a)).toFixed(2)}%" data-a="${act}" data-id="${c.id}" aria-pressed="${isSel(c)}" aria-label="${esc(c.name)}" ${o.dis?"disabled":""}>${av(c.name)}<span class="sn">${esc(c.name)}</span></button>`}});
+  const cur=cands.filter(isSel).map(c=>c.name);
+  return `<div class="cands rtable" role="group" aria-label="Table des joueurs">${h}<div class="mid">${cur.length?esc(cur.join(" · ")):`<small>${esc(o.mid||"Touchez un joueur")}</small>`}</div></div>`}
 function actHTML(a){
   const btn=(c,on,act,extra="")=>`<button class="${on?"sel":""}" data-a="${act}" data-id="${c.id}">${av(c.name)}<span class="t">${esc(c.name)}</span>${on?'<i class="ck">✓</i>':""}</button>`;
   const sel=V.sel||[];
   if(a.k==="pick"){const ok=sel.length>=a.min&&sel.length<=a.max;
-    return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text||"")}</p><div class="cands">${a.cands.map(c=>btn(c,sel.includes(c.id),"atog")).join("")}</div><button class="primary" data-a="asend" ${ok?"":"disabled"}>${V.sent&&!V.none&&!a.isNone?"Choix envoyé ✓ (modifier)":"Valider"}</button>${a.none?`<button class="${V.none||a.isNone?"sel":""}" data-a="anone">${V.none||a.isNone?"✓ ":""}${esc(a.none)}</button>`:""}</div>`}
-  if(a.k==="wolves")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text)}</p><div class="cands">${a.cands.map(c=>btn(c,a.mine===c.id,"awolf")).join("")}<button class="${a.mine===-1?"sel":""}" data-a="awolf" data-id="-1"><span class="t">${a.mine===-1?"✓ ":""}${esc(a.none)}</span></button></div><div class="rev">${a.votes.map(v=>`<span>${esc(v.name)} → ${v.to==null?"…":esc(v.to)}</span>`).join("")}</div></div>`;
-  if(a.k==="witch")return `<div class="card act"><b>${esc(a.title)}</b>${a.victim?`<p class="victim">🐾 Victime des loups : <b>${esc(a.victim)}</b></p>`:'<p class="hint">Aucune victime à montrer cette nuit.</p>'}${a.canLife?`<button class="${V.life?"sel":""}" data-a="alife">${V.life?"✓ ":""}Sauver ${esc(a.victim)} (potion de vie)</button>`:'<p class="hint">Pas de potion de vie utilisable.</p>'}${a.canKill?`<p class="hint">Potion de mort : désignez un joueur, ou personne.</p><div class="cands">${a.cands.map(c=>btn(c,sel.includes(c.id),"atog")).join("")}</div>`:'<p class="hint">Plus de potion de mort.</p>'}<button class="primary" data-a="asend">${V.sent&&!V.none&&!a.isNone?"Choix envoyé ✓ (modifier)":"Valider mes choix"}</button><button class="${V.none||a.isNone?"sel":""}" data-a="awnone">${V.none||a.isNone?"✓ ":""}Ne rien faire cette nuit</button></div>`;
+    return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text||"")}</p>${rtable(a.cands,c=>sel.includes(c.id),"atog")}<button class="primary" data-a="asend" ${ok?"":"disabled"}>${V.sent&&!V.none&&!a.isNone?"Choix envoyé ✓ (modifier)":"Valider"}</button>${a.none?`<button class="${V.none||a.isNone?"sel":""}" data-a="anone">${V.none||a.isNone?"✓ ":""}${esc(a.none)}</button>`:""}</div>`}
+  if(a.k==="wolves")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text)}</p>${rtable(a.cands,c=>a.mine===c.id,"awolf")}<div class="cands"><button class="${a.mine===-1?"sel":""}" data-a="awolf" data-id="-1"><span class="t">${a.mine===-1?"✓ ":""}${esc(a.none)}</span></button></div><div class="rev">${a.votes.map(v=>`<span>${esc(v.name)} → ${v.to==null?"…":esc(v.to)}</span>`).join("")}</div></div>`;
+  if(a.k==="witch")return `<div class="card act"><b>${esc(a.title)}</b>${a.victim?`<p class="victim">🐾 Victime des loups : <b>${esc(a.victim)}</b></p>`:'<p class="hint">Aucune victime à montrer cette nuit.</p>'}${a.canLife?`<button class="${V.life?"sel":""}" data-a="alife">${V.life?"✓ ":""}Sauver ${esc(a.victim)} (potion de vie)</button>`:'<p class="hint">Pas de potion de vie utilisable.</p>'}${a.canKill?`<p class="hint">Potion de mort : désignez un joueur, ou personne.</p>${rtable(a.cands,c=>sel.includes(c.id),"atog")}`:'<p class="hint">Plus de potion de mort.</p>'}<button class="primary" data-a="asend">${V.sent&&!V.none&&!a.isNone?"Choix envoyé ✓ (modifier)":"Valider mes choix"}</button><button class="${V.none||a.isNone?"sel":""}" data-a="awnone">${V.none||a.isNone?"✓ ":""}Ne rien faire cette nuit</button></div>`;
   if(a.k==="choice")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text||"")}</p><div class="cands">${a.choices.map((l,i)=>`<button class="${a.mine===i?"sel":""}" data-a="achoice" data-i="${i}">${a.mine===i?"✓ ":""}${esc(l)}</button>`).join("")}</div></div>`;
   if(a.k==="info")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text)}</p><p>Avec vous : <b>${a.names.map(esc).join(", ")}</b></p></div>`;
   if(a.k==="res"){if(a.type==="card")return `<div class="card act"><b>${esc(a.name)} est…</b><div class="cardbox"><span class="initial">${esc((a.rn||"?").charAt(0))}</span><img src="cartes/${encodeURIComponent(a.role)}.jpg" alt="" onerror="this.remove()"></div><h2 class="rname">${esc(a.rn)}</h2></div>`;
@@ -179,9 +227,9 @@ function draw(){
       if(!st.alive)h+=`<div class="card dead">Vous êtes mort·e. Silence jusqu'à la fin de la partie.</div>`;
       const pre=h;h="";
       if(!V.reveal)h+=`<button class="cardbox back" data-a="reveal" style="text-align:center">Touchez pour voir<br>votre carte</button><p class="hint" style="text-align:center">Assurez-vous que personne ne regarde.</p>`;
-      else h+=`<div class="cardbox c-${esc(r.c)}" data-a="hide"><span class="initial">${esc(r.n.charAt(0))}</span><img src="${V.photo?esc(V.photo):"cartes/"+encodeURIComponent(r.key)+".jpg"}" alt="" onerror="this.remove()"></div><h2 class="rname">${esc(r.n)}</h2><p class="camp ${esc(r.c)}">${r.c==="loup"?"Camp des loups":r.c==="solo"?"Solitaire":"Camp du village"}</p><p class="hint" style="text-align:center">${esc(r.d)}</p>${r.mates&&r.mates.length?`<div class="card"><b>Vos alliés loups</b><div>${r.mates.map(esc).join(", ")}</div></div>`:""}${r.lover?`<div class="card"><b>♥ Vous êtes amoureux·se de</b><div>${esc(r.lover)}</div></div>`:""}<button data-a="hide">Cacher la carte</button>`;
+      else h+=`<div class="cardbox c-${esc(r.c)}" data-a="hide"><span class="initial">${esc(r.n.charAt(0))}</span><img src="${V.photo?esc(V.photo):"cartes/"+encodeURIComponent(r.key)+".jpg"}" alt="" onerror="this.remove()"></div><h2 class="rname">${esc(r.n)}</h2><p class="camp ${esc(r.c)}">${r.c==="loup"?"Camp des loups":r.c==="solo"?"Solitaire":"Camp du village"}</p>${r.x?`<div class="card expl"><p class="eb">Votre rôle expliqué</p><dl><div><dt>Votre objectif</dt><dd>${esc(r.x.g)}</dd></div><div><dt>Votre pouvoir</dt><dd>${esc(r.x.p)}</dd></div>${r.x.t?`<div><dt>Conseil</dt><dd class="tip">${esc(r.x.t)}</dd></div>`:""}</dl></div>`:`<p class="hint" style="text-align:center">${esc(r.d)}</p>`}${r.mates&&r.mates.length?`<div class="card"><b>Vos alliés loups</b><div>${r.mates.map(esc).join(", ")}</div></div>`:""}${r.lover?`<div class="card"><b>♥ Vous êtes amoureux·se de</b><div>${esc(r.lover)}</div></div>`:""}<button data-a="hide">Cacher la carte</button>`;
       const roleH=h;h=pre;
-      if(st.vote&&st.alive&&!st.noVote){const v=st.vote;h+=`<div class="card"><b>${esc(v.title||"Vote du village")}</b><p class="hint">${v.locked?"Le vote est fermé.":esc(v.txt||"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture.")}</p><div class="cands">${v.cands.map(c=>{const s=(V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine)===c.id;return `<button class="${s?"sel":""}" data-a="vpick" data-id="${c.id}" ${v.locked?"disabled":""}>${av(c.name)}<span class="t">${esc(c.name)}</span>${s?'<i class="ck">✓</i>':""}</button>`}).join("")}</div>${(()=>{if(v.locked)return"";const sel=V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine,done=v.mine!=null&&v.mine===sel;return `<button class="primary" data-a="vconfirm" ${sel==null||done?"disabled":""}>${done?"Vote envoyé ✓":"Confirmer mon vote"}</button>${done?'<p class="hint">Vous pouvez encore changer de choix, puis reconfirmer.</p>':""}`})()}</div>`}
+      if(st.vote&&st.alive&&!st.noVote){const v=st.vote;h+=`<div class="card"><b>${esc(v.title||"Vote du village")}</b><p class="hint">${v.locked?"Le vote est fermé.":esc(v.txt||"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture.")}</p>${rtable(v.cands,c=>(V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine)===c.id,"vpick",{dis:v.locked,mid:"Votre vote"})}${(()=>{if(v.locked)return"";const sel=V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine,done=v.mine!=null&&v.mine===sel;return `<button class="primary" data-a="vconfirm" ${sel==null||done?"disabled":""}>${done?"Vote envoyé ✓":"Confirmer mon vote"}</button>${done?'<p class="hint">Vous pouvez encore changer de choix, puis reconfirmer.</p>':""}`})()}</div>`}
       else if(st.vote&&st.noVote&&st.alive)h+=`<div class="card"><p>Vous ne votez plus.</p></div>`;
       if(st.res){const t=st.res,mx=Math.max(1,...t.tally.map(x=>x.n));h+=`<div class="card res"><b>Résultat : ${esc(t.title)}</b>${t.outcome?`<p class="big">${esc(t.outcome)}</p>`:""}<div class="tally">${t.tally.map(x=>`<div class="bar"><span>${esc(x.name)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join("")||'<p class="hint">Aucune voix.</p>'}</div>${t.rows.length?`<details><summary>Qui a voté pour qui</summary><div class="rev">${t.rows.map(x=>`<span>${esc(x.from)} → ${esc(x.to)}</span>`).join("")}</div></details>`:""}</div>`}
       h+=roleH;

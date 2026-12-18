@@ -7,19 +7,19 @@
 <meta name="claude:search" content="Application de maître du jeu pour les Loups-Garous de Thiercelieux, extension Le Pacte. On choisit les cartes autorisées, le nombre de joueurs et leur place autour de la table, puis l'application distribue les rôles et guide chaque nuit et chaque jour : réveils, victimes, votes avec décompte des voix, minuteur de débat et conditions de victoire. Thème sombre de veillée de village, cartes illustrées. Aussi appelé aide de jeu, assistant de partie ou grimoire du meneur.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:dark;
-  --bg:#10131b;--surface:#181d29;--surface2:#212737;--surface3:#2a3145;
-  --line:#343c54;--ink:#ece4cf;--muted:#9aa1b6;
-  --moon:#e3c888;--moon-ink:#1c170a;--moon-soft:rgba(227,200,136,.14);
+  --bg:#0f0b08;--surface:#1b150f;--surface2:#261d14;--surface3:#32261a;
+  --line:#5a4724;--ink:#f0e4c6;--muted:#bfae85;
+  --moon:#d9b45c;--moon-ink:#1b1305;--moon-soft:rgba(217,180,92,.15);
   --loup:#e0705a;--loup-soft:rgba(224,112,90,.16);
   --village:#8cbb98;--solo:#b79be4;--warn:#e7a95c;
   --display:'IM Fell English SC',Georgia,'Times New Roman',serif;
   --script:'IM Fell English',Georgia,'Times New Roman',serif;
-  --body:'Alegreya Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Cormorant Garamond',Georgia,'Times New Roman',serif;
 }
 html,body{height:100%;margin:0}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -325,6 +325,71 @@ body[data-ph=night] .cyc::before{content:"☾"}body[data-ph=day] .cyc::before{co
 :focus-visible{outline:3px solid var(--moon)!important;outline-offset:2px}
 @media (pointer:coarse){.btn.sm{min-height:44px}.ctr .btn{width:44px;height:44px}.vchip button,.plist button,.steps button,.eligchips button,.panel .chip,.panel button.x{min-height:44px}input[type=checkbox]{width:24px;height:24px}summary{min-height:44px;display:flex;align-items:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Grimoire enluminé ===== */
+:root{--r-card:6px;--shadow:0 10px 28px rgba(0,0,0,.5);--seal:linear-gradient(180deg,#b02c1d,#6e140c);--gold-line:rgba(217,180,92,.5)}
+body{font:500 19px/1.4 var(--body);background:radial-gradient(120% 80% at 50% -10%,#2a2016,#0f0b08 70%) fixed}
+body[data-ph=night]{background:radial-gradient(110% 70% at 70% -10%,#1d2036,#0b0a10 72%) fixed}
+body[data-ph=day]{background:radial-gradient(120% 80% at 50% -10%,#3a2c16,#120d07 70%) fixed}
+h1,h2,h3{letter-spacing:.02em}
+h1::before,h1::after{content:"❦";font-size:.65em;margin:0 .5em;color:var(--moon);opacity:.75}
+h3{color:var(--moon)}
+.hint{font-size:17px}.warn{font-size:17px}
+button,input,select,textarea{font-family:var(--body);font-weight:600}
+input,select,textarea{font-weight:500;font-size:18px;border-radius:6px}
+.btn{font-weight:700;font-size:17px;border-radius:6px;background:var(--surface2);border-color:var(--line)}
+.btn.primary{background:var(--seal);color:#fbe9cc;border:1px solid #3d0a05;box-shadow:inset 0 1px 0 rgba(255,154,138,.35),0 2px 0 #3d0a05;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.on{box-shadow:inset 0 0 0 1px var(--moon)}
+.btn.sm{font-size:15px}
+.card,.panel,.tablewrap{border-radius:var(--r-card);border:1px solid var(--line);outline:1px solid var(--gold-line);outline-offset:-6px;background:linear-gradient(180deg,rgba(217,180,92,.045),transparent 50%),var(--surface)}
+.panel{padding:20px}
+.tally,.layoutbar,.phb,.timer,.tok,.rrow,.rc,.confirmrow,.menu,.vchip,.script,.notes,.win{border-radius:6px}
+.script{border-left:3px solid var(--moon);background:var(--moon-soft);font-size:21px}
+.cyc{border-radius:4px;font-size:18px}
+.steps span,.steps button{border-radius:4px;font-size:16px;min-height:38px;display:inline-flex;align-items:center}
+.eyebrow{font-family:var(--display);font-size:14px;letter-spacing:.14em}
+.tabs button{font-family:var(--display);font-size:16px;letter-spacing:.04em;font-weight:400}
+.tok{border:1px solid var(--line);outline:1px solid var(--gold-line);outline-offset:-4px;background:var(--surface2)}
+.tok .nm{font-weight:700;font-size:15px}.tok .rl{font-size:13px}
+.table::before{border-color:var(--gold-line)}
+.center .k{font-family:var(--display)}
+.btn.primary:focus-visible,:focus-visible{outline:3px solid #fff3c4!important;outline-offset:2px}
+.win{background:linear-gradient(180deg,#e8cf83,#c9a24a);color:#1b1305}
+.reveal,.netcode,.vf-name{color:var(--moon)}
+/* liste des rôles : lignes compactes */
+.cards.rows{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px}
+@media (max-width:480px){.cards.rows{grid-template-columns:1fr}}
+.cards.rows .rc{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px 8px 8px;border-left:5px solid var(--c);border-radius:6px;background:var(--surface2)}
+.cards.rows .rc.active{background:var(--surface3);border-color:var(--c)}
+.cards.rows .rc-art{width:60px}
+.cards.rows .rc-art .ph{display:none}
+.cards.rows .rc .qty{left:-6px;top:-6px;font-size:12px;padding:3px 7px}
+.cards.rows .rc small{-webkit-line-clamp:2;font-size:15px}
+.cards.rows .rc b{font-family:var(--display);font-weight:400;font-size:18px}
+.cards.rows .rc .ctr{margin:0;flex-direction:row}
+.cards.rows .rc .ctr .btn{width:40px;height:40px;font-size:20px}
+.cards.rows .rc .ctr span{font-size:18px;min-width:26px}
+.cards.rows .rc:not(.active) .art{opacity:.78}
+/* joueurs : tuiles */
+.plist.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.plist.ptiles button{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px 8px;border:1px solid var(--line);border-top:4px solid var(--c);border-left:1px solid var(--line);border-radius:6px;position:relative;min-height:44px;background:var(--surface2)}
+.plist.ptiles .art{width:60px;border-radius:50%}
+.plist.ptiles .art.back2{background:repeating-linear-gradient(45deg,var(--surface3) 0 6px,var(--surface2) 6px 12px);border:1px solid var(--line)}
+.plist.ptiles .pn{position:absolute;top:4px;left:6px;font-size:12px;color:var(--muted)}
+.plist.ptiles .pnm{font-weight:700;font-size:16px;line-height:1.15;word-break:break-word}
+.plist.ptiles small{font-size:14px;color:var(--c)}
+.plist.ptiles .dead,.plist.ptiles button.dead{opacity:.45}
+/* onglet Rôles : à lire à voix haute */
+.rolesay{display:flex;flex-direction:column;gap:10px}
+.rs{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:6px;padding:10px 12px;background:var(--surface2);display:flex;flex-direction:column;gap:6px}
+.rs-h{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center}
+.rs-h .art{width:48px;border-radius:50%}
+.rs-h b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--c)}
+.camp-l{display:block;color:var(--muted);font-size:14px}
+.rs .story{font-family:var(--body);font-size:19px;line-height:1.4;margin:0}
+.rs .story i{display:block;color:var(--muted);margin-top:4px;font-size:17px}
+@media (max-width:600px){.plist.ptiles{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -370,6 +435,54 @@ const R={
   gitane:{n:"Gitane",c:"village",d:"La nuit, désigne un joueur qui posera une question Spirite aux morts."},
   corbeau:{n:"Corbeau",c:"village",d:"Désigne la nuit un joueur qui aura deux voix contre lui au vote."}
 };
+
+const GV="Avec le village, éliminer tous les Loups-Garous.",GL="Avec la meute, éliminer tous les villageois.",GS="Gagner seul : aucun autre camp ne doit rester.";
+const ROLEX={
+ lg:[GL,"Chaque nuit, les Loups-Garous se réveillent ensemble et se mettent d'accord, en silence, sur un villageois à dévorer.","Le jour, jouez les innocents. Accusez avec mesure et ne vous trahissez jamais entre loups."],
+ gml:[GL,"Il se réveille avec les loups, puis, tant qu'aucun loup n'est mort, désigne seul une seconde victime.","Cette seconde victime est un grand avantage : ne le gâchez pas en vous faisant démasquer."],
+ infect:[GL,"Une seule fois dans la partie, il peut transformer la victime des loups en loup-garou : elle ne meurt pas et rejoint la meute.","Choisissez bien votre moment : infecter un rôle puissant, comme la Voyante, peut changer la partie."],
+ loupblanc:["Être le dernier survivant, seul contre tous.","Il se réveille avec les loups. Une nuit sur deux, il peut en plus dévorer un loup de la meute.","Gardez la confiance des loups jusqu'au moment de les trahir."],
+ flute:["Charmer tous les joueurs encore en vie.","Chaque nuit, le Joueur de Flûte charme deux joueurs. Les joueurs charmés se reconnaissent ensuite entre eux.","Charmez discrètement : une fois tous les vivants charmés, vous gagnez seul."],
+ ange:["Être éliminé par le vote du village dès le premier jour.","Il n'a aucun pouvoir la nuit. S'il est éliminé au premier vote du village, il gagne seul.","Faites-vous remarquer sans être trop évident : le village doit vous croire loup."],
+ sectaire:["Éliminer tous les joueurs de l'autre groupe.","Le village est coupé en deux groupes. Le Sectaire connaît le sien et gagne seul quand l'autre groupe a disparu.","Poussez le village à voter contre l'autre groupe, sans trop vous exposer."],
+ villageois:[GV,"Il n'a aucun pouvoir spécial : son arme est son vote et son flair.","Écoutez, comparez les versions et défendez-vous calmement : les loups cherchent à diviser le village."],
+ voyante:[GV,"Chaque nuit, la Voyante se réveille et désigne un joueur : le meneur lui montre sa carte.","Si vous vous révélez trop tôt, les loups vous dévoreront. Distillez vos informations avec prudence."],
+ sorciere:[GV,"La Sorcière possède deux potions pour toute la partie : une potion de vie pour sauver la victime des loups, une potion de mort pour tuer un joueur. Chacune ne sert qu'une fois.","La potion de vie ne sauve que la victime de la nuit en cours : regardez bien qui est désigné."],
+ chasseur:[GV,"Quand le Chasseur meurt, de quelque façon que ce soit, il tire aussitôt une dernière balle et emporte un joueur avec lui.","Si vous êtes menacé, annoncez-vous : visez ensuite quelqu'un que vous croyez loup."],
+ cupidon:[GV,"La première nuit, Cupidon désigne deux joueurs, lui-même compris, qui deviennent amoureux : si l'un meurt, l'autre meurt de chagrin.","Si les amoureux sont de camps opposés, ils gagnent ensemble en étant les derniers vivants."],
+ petitefille:[GV,"La nuit, la Petite Fille peut entrouvrir les yeux pour espionner les loups. Si les loups la repèrent, elle meurt à la place de leur victime.","Donnez des indices plutôt que des preuves : les loups vous traquent."],
+ voleur:[GV,"La première nuit, le Voleur peut échanger sa carte avec l'une des deux cartes laissées au centre de la table. Il joue alors le nouveau rôle.","Si les deux cartes du centre sont des loups, vous devez en prendre une."],
+ salvateur:[GV,"Chaque nuit, le Salvateur protège un joueur de l'attaque des loups, lui-même compris, mais jamais le même deux nuits de suite.","Protégez les joueurs que vous pensez porteurs d'un pouvoir."],
+ ancien:[GV,"L'Ancien survit à la première attaque des loups. S'il est éliminé par le vote du village, tous les villageois perdent leurs pouvoirs.","Ne vous exposez pas : un vote contre vous punit tout le village."],
+ bouc:[GV,"En cas d'égalité au vote du village, le Bouc Émissaire est éliminé à la place, puis il choisit qui pourra voter le lendemain.","Une égalité vous condamne : ne laissez pas le village s'y réfugier."],
+ idiot:[GV,"Si le village le vote, l'Idiot est gracié et reste en jeu, mais il perd son droit de vote.","Vous pouvez risquer un vote contre vous, mais une fois gracié vous devenez une cible pour les loups."],
+ enfant:[GV,"La première nuit, l'Enfant Sauvage choisit un modèle. Si ce modèle meurt, il devient loup-garou.","Choisissez quelqu'un de fiable : son sort détermine le vôtre."],
+ chienloup:["Gagner avec le camp que vous choisissez.","La première nuit, le Chien-Loup choisit son camp : villageois ou loup-garou.","Gardez votre choix secret."],
+ renard:[GV,"Chaque nuit, le Renard désigne un joueur : s'il y a au moins un loup parmi lui et ses deux voisins, le meneur le lui confirme. Sinon, il perd son flair.","Visez un groupe de suspects pour tirer le plus d'information."],
+ servante:[GV,"Quand un joueur est éliminé par le vote, la Servante Dévouée peut annoncer qu'elle prend son rôle avant la révélation de sa carte.","Attendez que l'occasion en vaille la peine."],
+ soeurs:[GV,"Les deux Sœurs se réveillent la nuit pour se reconnaître et se concerter à voix basse.","Vous avez une alliée sûre : appuyez-vous l'une sur l'autre."],
+ freres:[GV,"Les trois Frères se réveillent la nuit pour se reconnaître et se concerter à voix basse.","Vous avez deux alliés sûrs : coordonnez vos votes."],
+ montreur:[GV,"Chaque matin, si l'un des voisins vivants du Montreur d'Ours est un loup-garou, l'ours grogne.","Les grognements sont publics : servez-vous-en comme preuve."],
+ chevalier:[GV,"S'il est dévoré par les loups, le Chevalier à l'Épée Rouillée blesse le premier loup à sa gauche : ce loup meurt le lendemain.","Votre mort vengera le village : elle peut démasquer un loup."],
+ comedien:[GV,"Chaque nuit, le Comédien choisit l'une des trois cartes mises de côté et joue son pouvoir, une seule fois par carte.","Adaptez-vous : choisissez le pouvoir le plus utile ce soir."],
+ juge:[GV,"Une fois dans la partie, le Juge Bègue peut déclencher un second vote immédiat, grâce à un signe convenu avec le meneur.","Gardez votre signe discret."],
+ villvill:[GV,"Sa carte a deux faces Villageois : il est innocent aux yeux de tous, mais n'a aucun pouvoir.","Votre innocence est votre atout : sachez la faire valoir."],
+ gitane:[GV,"La nuit, la Gitane désigne un joueur qui posera une question Spirite aux morts.","Posez une question dont la réponse départage deux suspects."],
+ corbeau:[GV,"Chaque nuit, le Corbeau désigne un joueur : il aura deux voix contre lui au vote du lendemain.","Visez un suspect pour orienter le vote sans vous exposer."]
+};
+function roleX(r){const d=roleOf(r),x=ROLEX[r];return{g:x?x[0]:(d.c==="loup"?GL:d.c==="solo"?GS:GV),p:x?x[1]:(d.d||""),t:x?x[2]:""}}
+function rRolesTab(){
+  const cnt={};S.players.forEach(p=>{cnt[p.role]=(cnt[p.role]||0)+1});
+  const order=[...GROUPS.flatMap(g=>g[2]),...S.custom.map(c=>c.id)];
+  const keys=order.filter(r=>cnt[r]);
+  if(!keys.length)return'<p class="hint">Les rôles apparaîtront ici une fois les cartes distribuées.</p>';
+  const list=keys.map(r=>(cnt[r]>1?cnt[r]+" ":"")+(cnt[r]>1&&R[r]&&R[r].t==="multi"&&!/s$/.test(rn(r))?rn(r)+"s":rn(r))).join(", ");
+  const loups=keys.filter(r=>roleOf(r).c==="loup").reduce((a,r)=>a+cnt[r],0);
+  const intro=`Dans ce village, ${S.players.length} personnes se cachent derrière leur carte : ${list}.${loups?` Parmi vous, ${loups>1?loups+" loups-garous rôdent":"un loup-garou rôde"}.`:""}`;
+  return `<div class="col"><p class="eyebrow">À lire à voix haute</p><p class="script">${esc(intro)}</p>
+  <div class="rolesay">${keys.map(r=>{const d=roleOf(r),x=roleX(r),c=cnt[r];return `<article class="rs c-${d.c}"><div class="rs-h">${art(r)}<div><b>${esc(d.n)}${c>1?` <span class="num">× ${c}</span>`:""}</b><small class="camp-l">${d.c==="loup"?"Camp des loups":d.c==="solo"?"Solitaire":"Camp du village"}</small></div></div><p class="story">${esc(x.p)} <i>Objectif : ${esc(x.g.charAt(0).toLowerCase()+x.g.slice(1))}</i></p></article>`}).join("")}</div>
+  ${S.extra&&S.extra.length&&S.players.some(p=>p.role==="voleur")?`<p class="hint">Cartes au centre pour le Voleur : ${S.extra.map(r=>esc(rn(r))).join(" et ")} (ne les lisez pas à voix haute).</p>`:""}</div>`;
+}
 const GROUPS=[
   ["Loups-Garous","loup",["lg","gml","infect"]],
   ["Solitaires","solo",["loupblanc","flute","ange","sectaire"]],
@@ -953,7 +1066,7 @@ function netStateFor(id){
   if(S.phase!=="game"){const s=netSlots().find(x=>x.id===id);return {started:false,name:s?s.name:""}}
   const p=P(id);if(!p)return {started:false,name:""};
   const d=roleOf(p.role),isW=WOLF_ROLES.includes(p.role),dealt=dealtNet();
-  const role={key:p.role,n:rn(p.role),d:d.d||"",c:camp(p)};
+  const role={key:p.role,n:rn(p.role),d:d.d||"",c:camp(p),x:roleX(p.role)};
   if(isW)role.mates=S.players.filter(q=>q.id!==id&&WOLF_ROLES.includes(q.role)).map(q=>q.name);
   if(p.lover&&loversShown()){const o=S.players.find(q=>q.lover&&q.id!==id);if(o)role.lover=o.name}
   const open=voteOpenNet(),pv=pvOf();
@@ -1366,9 +1479,9 @@ function rSetup(){
       <span class="${okc?"ok":"bad"}">${tot<nd?`Il manque ${nd-tot} carte${nd-tot>1?"s":""}`:tot>nd?`${tot-nd} carte${tot-nd>1?"s":""} en trop`:!wolves?"Ajoutez au moins un loup":"Composition prête"}</span>
       <button class="btn sm" data-act="suggest">Composition suggérée</button></div>
       ${assetsApi?rImport():""}
-      ${GROUPS.map(([t,c,rs])=>[t,c,rs.filter(r=>!S.banned.includes(r))]).filter(g=>g[2].length).map(([t,c,rs])=>`<section class="rgroup"><h3><span class="dot c-${c}"></span>${t}</h3>${t==="Loups-Garous"?`<p class="hint" style="margin-bottom:8px">${assetsApi?"Touchez l'image d'une carte pour la remplacer par une photo ou une image enregistrée : elle apparaîtra aussi sur la table, sur tous vos appareils.":"Les photos des cartes s'ajoutent quand l'app est ouverte depuis votre compte Claude."}</p>`:""}<div class="cards">${rs.map(row).join("")}</div></section>`).join("")}
+      ${GROUPS.map(([t,c,rs])=>[t,c,rs.filter(r=>!S.banned.includes(r))]).filter(g=>g[2].length).map(([t,c,rs])=>`<section class="rgroup"><h3><span class="dot c-${c}"></span>${t}</h3>${t==="Loups-Garous"?`<p class="hint" style="margin-bottom:8px">${assetsApi?"Touchez l'image d'une carte pour la remplacer par une photo ou une image enregistrée : elle apparaîtra aussi sur la table, sur tous vos appareils.":"Les photos des cartes s'ajoutent quand l'app est ouverte depuis votre compte Claude."}</p>`:""}<div class="cards rows">${rs.map(row).join("")}</div></section>`).join("")}
       <section class="rgroup"><h3><span class="dot c-village"></span>Personnages ajoutés</h3>
-        ${S.custom.length?`<div class="cards">${S.custom.map(c=>row(c.id).replace("</small>",`</small><button class="btn sm" style="margin-top:4px" data-act="custom-del" data-r="${c.id}">Supprimer</button>`)).join("")}</div>`:'<p class="hint">Un rôle du Village ou une variante maison ? Ajoutez-le ici. S\'il se réveille, il aura son propre appel la nuit.</p>'}
+        ${S.custom.length?`<div class="cards rows">${S.custom.map(c=>row(c.id).replace("</small>",`</small><button class="btn sm" style="margin-top:4px" data-act="custom-del" data-r="${c.id}">Supprimer</button>`)).join("")}</div>`:'<p class="hint">Un rôle du Village ou une variante maison ? Ajoutez-le ici. S\'il se réveille, il aura son propre appel la nuit.</p>'}
         <div class="custom"><input type="text" id="cname" placeholder="Nom du personnage"><select id="ccamp"><option value="village">Village</option><option value="loup">Loups</option><option value="solo">Solitaire</option></select><label class="check"><input type="checkbox" id="cwake"> Se réveille la nuit</label><button class="btn sm" data-act="custom-add">Ajouter</button></div></section>
       ${S.counts.comedien?`<section class="rgroup card"><h3>Les trois cartes du Comédien</h3><p class="hint">Rôles non-loups mis de côté, qu'il pourra jouer une fois chacun.</p><div class="row" style="margin-top:8px">${[0,1,2].map(i=>`<select data-ci="${i}">${allRoles.map(r=>`<option value="${r}" ${S.comedien[i]===r?"selected":""}>${esc(rn(r))}</option>`).join("")}</select>`).join("")}</div></section>`:""}
       <div class="foot"><button class="btn" data-act="sprev">Retour</button><button class="btn primary" data-act="snext" ${okc?"":"disabled"}>Nommer les joueurs</button></div></div>`}
@@ -1504,7 +1617,7 @@ function rJournal(){
   return `<ul class="log">${S.log.slice().reverse().map(l=>`<li class="${l.k}"><span>${esc(l.c)}</span>${esc(l.t)}</li>`).join("")}</ul>`;
 }
 function rPlayers(){
-  return `${rNet()}<div class="plist">${S.seats.map((id,i)=>{const p=P(id);return `<button class="c-${camp(p)} ${p.alive?"":"dead"}" data-act="open" data-id="${id}"><span class="num">${i+1}</span><span>${esc(p.name)}${p.alive?"":" ✝"}</span><small>${S.hide?"":esc(rn(p.role))}</small></button>`}).join("")}</div>`;
+  return `${rNet()}<div class="plist ptiles">${S.seats.map((id,i)=>{const p=P(id);return `<button class="c-${camp(p)} ${p.alive?"":"dead"}" data-act="open" data-id="${id}"><span class="num pn">${i+1}</span>${S.hide?`<span class="art gen back2"></span>`:art(p.role)}<b class="pnm">${esc(p.name)}${p.alive?"":" ✝"}</b><small>${S.hide?"":esc(rn(p.role))}</small></button>`}).join("")}</div>`;
 }
 function rDetail(){
   const p=P(S.ui.detail),opts=[...Object.keys(R),...S.custom.map(c=>c.id)];
@@ -1542,8 +1655,8 @@ function rSummary(){
 function rGame(){
   const tab=S.ui.tab||"tour";
   return `${rHeader()}<div class="game"><section class="board ${S.ui.fold?"fold":""}">${S.ui.swap?rLayoutBar(true):""}<div class="tablewrap ${S.cycle?.t==="night"?"ph-night":S.cycle?.t==="day"?"ph-day":""}">${rTable()}</div>${rSummary()}</section>
-  <aside class="panel">${rWin()}<div class="tabs">${[["tour","Tour"],["joueurs","Joueurs"],["journal","Journal"]].map(([t,l])=>`<button class="${tab===t&&S.ui.detail==null?"cur":""}" data-act="tab" data-t="${t}">${l}</button>`).join("")}</div>
-  ${S.ui.detail!=null?rDetail():tab==="journal"?rJournal():tab==="joueurs"?rPlayers():`<div class="col">${rTurn()}</div>`}</aside></div>`;
+  <aside class="panel">${rWin()}<div class="tabs">${[["tour","Tour"],["joueurs","Joueurs"],["roles","Rôles"],["journal","Journal"]].map(([t,l])=>`<button class="${tab===t&&S.ui.detail==null?"cur":""}" data-act="tab" data-t="${t}">${l}</button>`).join("")}</div>
+  ${S.ui.detail!=null?rDetail():tab==="journal"?rJournal():tab==="joueurs"?rPlayers():tab==="roles"?rRolesTab():`<div class="col">${rTurn()}</div>`}</aside></div>`;
 }
 function fit(){document.querySelectorAll(".tablewrap").forEach(w=>{const t=w.querySelector(".table");if(!t)return;const W=parseFloat(t.style.minWidth)||t.offsetWidth;t.style.zoom=Math.min(1,Math.max(.5,(w.clientWidth-2)/W))})}
 try{const q=new URLSearchParams(location.search).get("c");if(STANDALONE&&q)location.replace("joueur.html?c="+encodeURIComponent(q))}catch(e){}
