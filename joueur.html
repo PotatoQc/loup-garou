@@ -58,6 +58,7 @@ input.nm{font-size:22px;letter-spacing:0;text-transform:none}
 .res .big{font-size:20px;margin:6px 0}.tally{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .bar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--surface2);overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--loup) 38%,transparent);z-index:0}.bar span,.bar b{position:relative;z-index:1}
+.sim h1{display:none}.sim main{padding-top:6px;gap:10px}.sim .cardbox{max-width:200px;margin-inline:auto;border-radius:20px}.sim .cardbox .initial{font-size:64px}.sim .rname{font-size:28px}.sim .night{min-height:34vh}.sim .night svg{width:64px;height:64px}
 .look{border-color:var(--accent);text-align:center}
 .c-loup-t{color:var(--loup)}.c-village-t{color:var(--village)}.c-solo-t{color:var(--solo)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:16px}.chips span.x{opacity:.5;text-decoration:line-through}
@@ -81,6 +82,7 @@ const $=document.getElementById("app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QP=new URLSearchParams(location.search),SIMP=QP.get("sim"),SIM=SIMP!==null&&window.parent!==window&&!!(parent.FB&&parent.FB.sim);
 if(SIM)window.FB=parent.FB;
+if(SIM)document.documentElement.classList.add("sim");
 const PFX=SIM?"sim"+SIMP+"-":"";
 const ls={get(k){try{return localStorage.getItem(PFX+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(PFX+k,v)}catch(e){}},del(k){try{localStorage.removeItem(PFX+k)}catch(e){}}};
 const clean=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);

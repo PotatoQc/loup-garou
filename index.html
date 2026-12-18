@@ -273,6 +273,10 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--surface2);b
 #testdock.open #td-body{display:flex}#testdock.open #td-tog{display:none}
 .td-head{display:flex;gap:6px;padding:8px;align-items:center;border-bottom:1px solid var(--line)}.td-head select{flex:1;min-width:0;background:var(--surface2);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}
 #td-frames{flex:1;min-height:0}#td-frames iframe{width:100%;height:100%;border:0;background:#10131b}
+@media (max-width:700px){#testdock{left:0;right:0;bottom:0;align-items:stretch;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#testdock #td-tog{align-self:flex-end;margin:0 10px 10px}
+#testdock #td-body{width:100%;height:42vh;border-radius:16px 16px 0 0;border-bottom:none}
+#testdock.big #td-body{height:88vh}.td-head .btn{padding-inline:10px}}
 .foldbtn{display:none}
 .vchip{display:inline-flex;border:1px solid var(--line);background:var(--surface2);border-radius:999px;overflow:hidden}
 .vchip button{background:none;border:none;padding:6px 12px;font-size:14px}
@@ -1080,7 +1084,7 @@ function testRole(role){
       S.seats=[...Array(S.n).keys()];distribute();const i=S.players.findIndex(p=>p.role===role);
       if(i>0){[S.players[0].role,S.players[i].role]=[S.players[i].role,S.players[0].role];fixGroups()}
       else if(i<0&&S.players[0].role!==role){const x=(S.extra||[]).indexOf(role);if(x>=0){S.extra[x]=S.players[0].role;S.players[0].role=role;fixGroups()}}
-      TD.sel=0;TD.open=true;post()}
+      TD.sel=0;TD.open=innerWidth>=900;post();if(!TD.open)toast("Touchez 🧪 pour voir le téléphone de test.")}
     else if(tries++<60)setTimeout(go,150);else toast("Les joueurs simulés ne se sont pas connectés.")};
   go()}
 function testAuto(){if(!TEST||!NET.up||S.phase!=="game")return;const pick=a=>a[Math.floor(Math.random()*a.length)];let n=0;
@@ -1102,19 +1106,21 @@ function testDock(){
   if(!TEST||!STANDALONE||modeGet()!=="gm"){const o=document.getElementById("testdock");if(o)o.remove();return}
   let d=document.getElementById("testdock");
   if(!d){d=document.createElement("div");d.id="testdock";
-    d.innerHTML=`<button id="td-tog" class="btn sm primary">🧪 Téléphones de test</button><div id="td-body"><div class="td-head"><button class="btn sm" id="td-prev" aria-label="Joueur précédent">◀</button><select id="td-who" aria-label="Voir comme"></select><button class="btn sm" id="td-next" aria-label="Joueur suivant">▶</button><button class="btn sm" id="td-auto" title="Faire répondre les joueurs simulés au hasard">🎲 Au hasard</button><button class="btn sm" id="td-x" aria-label="Fermer">✕</button></div><div id="td-frames"></div></div>`;
+    d.innerHTML=`<button id="td-tog" class="btn sm primary">🧪 Téléphones de test</button><div id="td-body"><div class="td-head"><button class="btn sm" id="td-prev" aria-label="Joueur précédent">◀</button><select id="td-who" aria-label="Voir comme"></select><button class="btn sm" id="td-next" aria-label="Joueur suivant">▶</button><button class="btn sm" id="td-auto" title="Faire répondre les joueurs simulés au hasard" aria-label="Réponses au hasard">🎲</button><button class="btn sm" id="td-size" aria-label="Agrandir ou réduire" title="Agrandir / réduire">⤢</button><button class="btn sm" id="td-x" aria-label="Fermer">✕</button></div><div id="td-frames"></div></div>`;
     document.body.appendChild(d);
     const ids=()=>Object.keys(NET.tokens).map(Number).sort((a,b)=>a-b);
     const mv=s=>{const a=ids();if(!a.length)return;const i=Math.max(0,a.indexOf(TD.sel));TD.sel=a[(i+s+a.length)%a.length];testDock()};
     d.querySelector("#td-tog").onclick=()=>{TD.open=!TD.open;testDock()};d.querySelector("#td-x").onclick=()=>{TD.open=false;testDock()};
     d.querySelector("#td-prev").onclick=()=>mv(-1);d.querySelector("#td-next").onclick=()=>mv(1);
+    d.querySelector("#td-size").onclick=()=>{TD.big=!TD.big;testDock()};
     d.querySelector("#td-who").onchange=e=>{TD.sel=+e.target.value;testDock()};d.querySelector("#td-auto").onclick=testAuto}
   const ids=Object.keys(NET.tokens).map(Number).sort((a,b)=>a-b),sel=d.querySelector("#td-who");
   const lab=i=>{const p=S.phase==="game"?P(i):null;return p?`${p.name} · ${rn(p.role)}${p.alive?"":" †"}`:(S.names[i]||"Joueur "+(i+1))};
   const sig=ids.map(i=>i+lab(i)).join("|");
   if(sig!==TD.sig){TD.sig=sig;sel.innerHTML=ids.map(i=>`<option value="${i}">${esc(lab(i))}</option>`).join("")}
   if(TD.sel==null||!ids.includes(TD.sel))TD.sel=ids[0]??null;sel.value=TD.sel==null?"":TD.sel;
-  d.classList.toggle("open",!!TD.open);
+  d.classList.toggle("open",!!TD.open);d.classList.toggle("big",!!TD.big);
+  document.body.style.paddingBottom=(TD.open&&!TD.big&&innerWidth<=700)?"46vh":"";
   const fr=d.querySelector("#td-frames");
   ids.forEach(i=>{let f=fr.querySelector(`iframe[data-i="${i}"]`);const tok=NET.tokens[i],src="joueur.html?c="+NET.code+"&sim="+i+"&t="+encodeURIComponent(tok)+"&n="+encodeURIComponent(S.names[i]||P(i)?.name||"Joueur "+(i+1));
     if(f&&f.dataset.tok!==tok){f.remove();f=null}
