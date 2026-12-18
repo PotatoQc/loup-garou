@@ -390,6 +390,13 @@ input,select,textarea{font-weight:500;font-size:18px;border-radius:6px}
 .rs .story{font-family:var(--body);font-size:19px;line-height:1.4;margin:0}
 .rs .story i{display:block;color:var(--muted);margin-top:4px;font-size:17px}
 @media (max-width:600px){.plist.ptiles{grid-template-columns:repeat(3,1fr)}}
+
+.admlist{display:flex;flex-direction:column;gap:8px}
+.admrow{border:1px solid var(--line);border-left:5px solid var(--village);border-radius:6px;padding:10px 12px;background:var(--surface2);display:flex;flex-direction:column;gap:8px}
+.admrow.gone{border-left-color:var(--muted);opacity:.85}
+.admh{display:flex;flex-direction:column;gap:2px}.admh .code{font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.14em;color:var(--moon)}
+.admplayers{display:flex;flex-wrap:wrap;gap:6px}
+.landing input[type=password]{width:100%}
 </style>
 </head>
 <body>
@@ -1029,7 +1036,8 @@ function netStart(){
     FB.joinsOn(NET.code,netJoins);FB.votesOn(NET.code,netVotes);FB.actsOn(NET.code,netActs);
     setInterval(()=>{if(netAliveRefresh())render()},20000);render()}).catch(netFail);
 }
-function netPublish(){return FB.gameSet(NET.code,{hostUid:NET.uid,started:S.phase==="game",free:netFreeCount(),ts:Date.now()}).catch(async e=>{
+function netIdx(){try{FB.idxPut(NET.code,{ts:Date.now(),n:S.n||0}).catch(()=>{})}catch(e){}}
+function netPublish(){netIdx();return FB.gameSet(NET.code,{hostUid:NET.uid,started:S.phase==="game",free:netFreeCount(),ts:Date.now()}).catch(async e=>{
   if(/permission/i.test((e&&(e.code||e.message))||"")){
     if(NET.gtok&&!NET.claimed){NET.claimed=true;await FB.claim(NET.code,NET.uid,NET.gtok).catch(()=>{});return netPublish()}
     if(NET.tries<3){NET.tries++;NET.code=netCode();try{localStorage.setItem(KEY+"-netcode",NET.code)}catch(_){}const p=lsg(GMK);if(p)NET.gtok=await gmHash(NET.code,p);NET.claimed=false;return netPublish()}}
@@ -1087,7 +1095,7 @@ function netSync(){
   if(!NET.peer||!NET.up||NET.lost)return;
   gmPush();
   const g=(S.phase==="game")+"|"+netFreeCount();
-  if(NET.gsent!==g){NET.gsent=g;FB.gameSet(NET.code,{hostUid:NET.uid,started:S.phase==="game",free:netFreeCount(),ts:Date.now()}).catch(netFail)}
+  if(NET.gsent!==g){NET.gsent=g;netIdx();FB.gameSet(NET.code,{hostUid:NET.uid,started:S.phase==="game",free:netFreeCount(),ts:Date.now()}).catch(netFail)}
   const slots=netSlots();
   for(const id in NET.tokens){if(!slots.some(s=>s.id===+id))continue;
     const st=netStateFor(+id),o={j:JSON.stringify(st),ts:Date.now()};
@@ -1305,6 +1313,26 @@ const H={
   "d-revive":()=>act(()=>{const p=P(S.ui.detail);p.alive=true;p.cause=null;log(`${p.name} revient en jeu (décision du meneur).`)}),
   "d-flag":d=>act(()=>{const p=P(S.ui.detail);p[d.f]=!p[d.f];log(`Meneur : ${p.name}, ${d.l} ${p[d.f]?"activé":"retiré"}.`)}),
   "d-group":()=>act(()=>{const p=P(S.ui.detail);p.group=p.group==="A"?"B":"A"}),
+  "adm-open":()=>{GM.view="admin";admInit()},
+  "adm-back":()=>{GM.view="home";render()},
+  "adm-refresh":()=>admBusy(admLoad),
+  "adm-logout":async()=>{try{await FB.adminLogout()}catch(e){}ADM.st="login";ADM.list=[];ADM.msg="";ADM.ok="";render()},
+  "adm-setup":()=>{const a=admVal("apw"),b=admVal("apw2");
+    if(a.length<10){ADM.msg="10 caractères minimum.";render();return}if(a!==b){ADM.msg="Les deux mots de passe sont différents.";render();return}
+    admBusy(async()=>{const salt=admSalt(),h=await admKdf(a,salt);await FB.adminSetup(salt,h);ADM.salt=salt;await admLoad();ADM.st="list";ADM.ok="Mot de passe créé."})},
+  "adm-login":()=>{const a=admVal("apw");if(!a){ADM.msg="Saisissez le mot de passe.";render();return}
+    admBusy(async()=>{try{const h=await admKdf(a,ADM.salt);await FB.adminLogin(h);await admLoad();ADM.st="list"}catch(e){ADM.msg="Mot de passe incorrect.";ADM.st="login"}})},
+  "adm-chpw":()=>{const a=admVal("cpw"),b=admVal("cpw2");
+    if(a.length<10){ADM.msg="10 caractères minimum.";render();return}if(a!==b){ADM.msg="Les deux mots de passe sont différents.";render();return}
+    admBusy(async()=>{const salt=admSalt(),h=await admKdf(a,salt);await FB.adminChange(salt,h);ADM.salt=salt;ADM.ok="Mot de passe changé."})},
+  "adm-det":d=>{ADM.open=ADM.open===d.id?null:d.id;render()},
+  "adm-nocf":()=>{ADM.confirm=null;render()},
+  "adm-del":d=>{if(ADM.confirm!==d.id){ADM.confirm=d.id;render();return}ADM.confirm=null;admBusy(async()=>{await FB.adminDel(d.id);await admLoad();ADM.ok="Session "+d.id+" supprimée."})},
+  "adm-delcode":()=>{const c=admVal("dcode").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);if(c.length<4){ADM.msg="Saisissez un code de partie.";render();return}
+    if(ADM.confirm!=="code:"+c){ADM.confirm="code:"+c;render();return}ADM.confirm=null;admBusy(async()=>{await FB.adminDel(c);await admLoad();ADM.ok="Session "+c+" supprimée."})},
+  "adm-purge":()=>{if(ADM.confirm!=="purge"){ADM.confirm="purge";render();return}ADM.confirm=null;const old=Date.now()-864e5,L=ADM.list.filter(x=>x.gone||x.ts<old);
+    admBusy(async()=>{for(const x of L)await FB.adminDel(x.code);await admLoad();ADM.ok=L.length+" session"+(L.length>1?"s":"")+" supprimée"+(L.length>1?"s":"")+"."})},
+  "adm-kick":d=>admBusy(async()=>{await FB.joinDel(d.id,d.t);try{await FB.cardDel(d.id,d.t)}catch(e){}await admLoad();ADM.ok="Joueur retiré."}),
   "mode-gm":()=>{GM.view=lsg(GMK)?"unlock":"new";GM.msg="";render()},
   "gm-view":d=>{GM.view=d.v;GM.msg="";render()},
   "gm-back":()=>{GM.view="home";GM.msg="";render()},
@@ -1680,10 +1708,55 @@ function rGmWall(){const v=GM.view||(lsg(GMK)?"unlock":"new");
   return `<div class="landing"><div><h1>Maître du jeu</h1></div>${tabs}${h}${GM.msg?`<p class="warn">${esc(GM.msg)}</p>`:""}<button class="btn sm" data-act="gm-back">← Retour</button></div>`}
 function rLost(){return `<div role="dialog" aria-modal="true" aria-labelledby="lost-t" style="position:fixed;inset:0;z-index:99;background:rgba(10,12,20,.94);display:flex;align-items:center;justify-content:center;padding:24px"><div class="card col" style="max-width:420px;text-align:center"><h3 id="lost-t">Partie reprise ailleurs</h3><p>Cette partie est maintenant contrôlée depuis un autre appareil.</p><button class="btn primary" data-act="gm-takeback">Reprendre le contrôle ici</button></div></div>`}
 const modeGet=()=>{try{return sessionStorage.getItem("lg-mode")}catch(e){return"gm"}};
-function rLanding(){if(GM.view!==""&&GM.view!=="home")return rGmWall();return `<div class="landing"><div><h1>Grimoire du Meneur</h1><small class="hint">Loups-Garous de Thiercelieux · Le Pacte</small></div>
+
+/* ---------- Administration des sessions ---------- */
+const ADM={st:"load",msg:"",busy:false,list:[],open:null,confirm:null,ok:""};
+function admErr(e){const c=(e&&(e.code||e.message))||"";return /permission/i.test(c)?"Mot de passe incorrect ou accès refusé.":/network|offline|unavailable/i.test(c)?"Réseau indisponible.":"Erreur ("+c+")."}
+async function admKdf(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+  const b=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode("lg-admin|"+salt),iterations:150000},k,256);
+  return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+function admSalt(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function admLoad(){const idx=await FB.idxList();
+  const rows=await Promise.all(Object.entries(idx).map(async([code,x])=>{let g={meta:null,joins:{}};try{g=await FB.adminGame(code)}catch(e){}
+    const m=g.meta||{},js=Object.entries(g.joins||{}).map(([t,j])=>({t,name:(j&&j.name)||"?"}));
+    return{code,ts:m.ts||(x&&x.ts)||0,n:(x&&x.n)||0,started:!!m.started,free:m.free,gone:!g.meta,js}}));
+  ADM.list=rows.sort((a,b)=>b.ts-a.ts)}
+async function admInit(){ADM.st="load";ADM.msg="";ADM.ok="";ADM.confirm=null;ADM.open=null;render();
+  try{await FB.ready;ADM.salt=await FB.adminSalt();
+    if(!ADM.salt)ADM.st="setup";
+    else{try{await admLoad();ADM.st="list"}catch(e){ADM.st="login"}}}
+  catch(e){ADM.st="login";ADM.msg=admErr(e)}
+  render()}
+const admVal=id=>(document.getElementById(id)||{}).value||"";
+async function admBusy(fn){ADM.busy=true;ADM.msg="";ADM.ok="";render();try{await fn()}catch(e){ADM.msg=admErr(e)}ADM.busy=false;render()}
+function admFmt(ts){if(!ts)return"date inconnue";const d=new Date(ts);return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
+function rAdmin(){
+  const back='<button class="btn sm" data-act="adm-back">Retour</button>';
+  let h="";
+  if(ADM.st==="load")h='<p class="hint">Connexion…</p>';
+  else if(ADM.st==="setup")h=`<p>Première connexion : choisissez le mot de passe administrateur (10 caractères minimum). Il protégera la gestion de toutes les sessions.</p>
+    <input type="password" id="apw" autocomplete="new-password" placeholder="Mot de passe" aria-label="Mot de passe"><input type="password" id="apw2" autocomplete="new-password" placeholder="Confirmer le mot de passe" aria-label="Confirmer le mot de passe">
+    <button class="btn primary" data-act="adm-setup" ${ADM.busy?"disabled":""}>${ADM.busy?"Création…":"Créer le mot de passe"}</button>
+    <p class="hint">Notez-le bien : il ne peut pas être récupéré. Faites-le tout de suite, car le premier à le définir devient administrateur.</p>`;
+  else if(ADM.st==="login")h=`<p>Mot de passe administrateur.</p><input type="password" id="apw" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe"><button class="btn primary" data-act="adm-login" ${ADM.busy?"disabled":""}>${ADM.busy?"Vérification…":"Entrer"}</button>`;
+  else{const old=Date.now()-864e5,nOld=ADM.list.filter(x=>x.gone||x.ts<old).length;
+    h=`<div class="row" style="justify-content:space-between"><b>${ADM.list.length} session${ADM.list.length>1?"s":""}</b><span class="row"><button class="btn sm" data-act="adm-refresh" ${ADM.busy?"disabled":""}>Actualiser</button><button class="btn sm" data-act="adm-logout">Se déconnecter</button></span></div>
+    ${ADM.list.length?`<div class="admlist">${ADM.list.map(x=>{const op=ADM.open===x.code,cf=ADM.confirm===x.code;
+      const st=x.gone?"Terminée ou supprimée":x.started?"En cours":x.free===0?"Complète":"En attente de joueurs";
+      return `<article class="admrow ${x.gone?"gone":""}"><div class="admh"><b class="code">${esc(x.code)}</b><span class="hint">${esc(admFmt(x.ts))} · ${esc(st)} · ${x.js.length} joueur${x.js.length>1?"s":""}${x.n?" sur "+x.n:""}</span></div>
+      <div class="row"><button class="btn sm" data-act="adm-det" data-id="${esc(x.code)}" aria-expanded="${op}">${op?"Masquer":"Joueurs"}</button><button class="btn sm danger" data-act="adm-del" data-id="${esc(x.code)}">${cf?"Confirmer la suppression":"Supprimer"}</button>${cf?`<button class="btn sm" data-act="adm-nocf">Annuler</button>`:""}</div>
+      ${op?`<div class="admplayers">${x.js.length?x.js.map(j=>`<span class="np on">${esc(j.name)}<button class="x" data-act="adm-kick" data-id="${esc(x.code)}" data-t="${esc(j.t)}" aria-label="Retirer ${esc(j.name)}">✕</button></span>`).join(""):'<p class="hint">Aucun joueur inscrit.</p>'}</div>`:""}</article>`}).join("")}</div>`:'<p class="hint">Aucune session enregistrée. Les nouvelles parties apparaîtront ici.</p>'}
+    <div class="card col"><b>Nettoyage</b>
+      <button class="btn danger" data-act="adm-purge" ${nOld?"":"disabled"}>${ADM.confirm==="purge"?`Confirmer : supprimer ${nOld}`:`Supprimer les sessions de plus de 24 h (${nOld})`}</button>${ADM.confirm==="purge"?'<button class="btn sm" data-act="adm-nocf">Annuler</button>':""}
+      <div class="row"><input type="text" id="dcode" maxlength="5" placeholder="CODE" aria-label="Code d'une session à supprimer" style="width:120px;text-transform:uppercase"><button class="btn danger sm" data-act="adm-delcode">${ADM.confirm&&ADM.confirm.startsWith("code:")?"Confirmer "+esc(ADM.confirm.slice(5)):"Supprimer ce code"}</button></div>
+      <p class="hint">Utile pour une ancienne session qui n'apparaît pas dans la liste.</p></div>
+    <details class="card"><summary>Changer le mot de passe</summary><div class="col" style="margin-top:8px"><input type="password" id="cpw" autocomplete="new-password" placeholder="Nouveau mot de passe" aria-label="Nouveau mot de passe"><input type="password" id="cpw2" autocomplete="new-password" placeholder="Confirmer" aria-label="Confirmer"><button class="btn" data-act="adm-chpw">Enregistrer</button></div></details>`}
+  return `<div class="landing" style="max-width:640px;text-align:left"><div style="text-align:center"><h1>Administration</h1><small class="hint">Gestion des sessions</small></div>${h}${ADM.msg?`<p class="warn" role="alert">${esc(ADM.msg)}</p>`:""}${ADM.ok?`<p class="ok" role="status">${esc(ADM.ok)}</p>`:""}<div class="row">${back}</div></div>`}
+function rLanding(){if(GM.view==="admin")return rAdmin();if(GM.view!==""&&GM.view!=="home")return rGmWall();return `<div class="landing"><div><h1>Grimoire du Meneur</h1><small class="hint">Loups-Garous de Thiercelieux · Le Pacte</small></div>
   <p>Qui êtes-vous ?</p>
   <button class="btn primary" data-act="mode-gm">Je suis le maître du jeu</button>
   <button class="btn" data-act="mode-player">Je suis un joueur</button>
+  <button class="btn sm" data-act="adm-open" style="align-self:center;margin-top:10px">Administration</button>
   ${S.phase==="game"?'<p class="hint">Une partie est en cours sur cet appareil : choisissez « maître du jeu » pour la reprendre.</p>':""}</div>`}
 /* ---------- Focus (clavier, lecteur d'écran) ---------- */
 let FK=null,FSCREEN="";

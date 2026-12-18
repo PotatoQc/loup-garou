@@ -24,6 +24,7 @@ const P = (code, ...rest) => ref(db, ["games", code, ...rest].join("/"));
 const on = (r, cb) => { let un = () => {}, dead = false;
   ready.then(() => { if (dead) return; un = onValue(r, s => cb(s.val()), e => errFn(e)); }).catch(() => {});
   return () => { dead = true; un(); }; };
+const AR = (...r) => ref(db, ["admin", ...r].join("/"));
 const w = fn => ready.then(fn);
 window.FB = {
   ready,
@@ -45,4 +46,13 @@ window.FB = {
   gmTokSet: (c, t) => w(() => set(P(c, "gmtok"), t)),
   claim: (c, uid, t) => w(() => set(P(c, "claims", uid), { tok: t })),
   votePut: (c, t, d) => w(() => update(P(c, "votes", t), d)),
+  adminSalt: () => w(() => get(AR("salt"))).then(s => s.val()),
+  adminLogin: h => w(uid => set(AR("login", uid), h)),
+  adminLogout: () => w(uid => remove(AR("login", uid))),
+  adminSetup: (salt, h) => w(async uid => { await set(AR("salt"), salt); await set(AR("cfg"), h); await set(AR("login", uid), h); }),
+  adminChange: (salt, h) => w(async uid => { await set(AR("salt"), salt); await set(AR("cfg"), h); await set(AR("login", uid), h); }),
+  idxPut: (c, d) => w(() => update(AR("idx", c), d)),
+  idxList: () => w(() => get(AR("idx"))).then(s => s.val() || {}),
+  adminGame: c => w(async () => { const [m, j] = await Promise.all([get(P(c, "meta")), get(P(c, "joins"))]); return { meta: m.val(), joins: j.val() || {} }; }),
+  adminDel: c => w(async () => { await remove(AR("idx", c)); await remove(P(c)); }),
 };
