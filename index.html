@@ -15,7 +15,7 @@
   --bg:#10131b;--surface:#181d29;--surface2:#212737;--surface3:#2a3145;
   --line:#343c54;--ink:#ece4cf;--muted:#9aa1b6;
   --moon:#e3c888;--moon-ink:#1c170a;--moon-soft:rgba(227,200,136,.14);
-  --loup:#d8634d;--loup-soft:rgba(216,99,77,.16);
+  --loup:#e0705a;--loup-soft:rgba(224,112,90,.16);
   --village:#8cbb98;--solo:#b79be4;--warn:#e7a95c;
   --display:'IM Fell English SC',Georgia,'Times New Roman',serif;
   --script:'IM Fell English',Georgia,'Times New Roman',serif;
@@ -25,17 +25,17 @@ html,body{height:100%;margin:0}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 img{max-width:100%}
 [hidden]:not([hidden=until-found i]){display:none!important}
-body{background:var(--bg);background-image:radial-gradient(900px 500px at 88% -10%,rgba(227,200,136,.08),transparent 60%);color:var(--ink);font:15px/1.5 var(--body)}
-.shell{max-width:1440px;margin:0 auto;padding-inline:16px;padding-block:14px 48px}
+body{background:var(--bg);background-image:radial-gradient(900px 500px at 88% -10%,rgba(227,200,136,.08),transparent 60%);color:var(--ink);font:16px/1.5 var(--body)}
+.shell{max-width:1440px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));padding-block:14px 48px}
 h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
 h1{font-size:26px}h2{font-size:24px}h3{font-size:18px;color:var(--moon)}
 p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
 input,select,textarea{font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.hint{color:var(--muted);font-size:14px}
-.warn{color:var(--warn);font-size:14px}
-.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.hint{color:var(--muted);font-size:15px}
+.warn{color:var(--warn);font-size:15px}
+.eyebrow{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
 .btn{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;line-height:1.2}
 .btn:hover{background:var(--surface3)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
@@ -319,7 +319,7 @@ body[data-ph=night] .cyc::before{content:"☾"}body[data-ph=day] .cyc::before{co
 .tabs button{min-height:42px}
 .notes,.confirmrow{border-radius:12px}
 :focus-visible{outline:3px solid var(--moon)!important;outline-offset:2px}
-@media (pointer:coarse){.btn.sm{min-height:42px}.ctr .btn{width:40px;height:40px}}
+@media (pointer:coarse){.btn.sm{min-height:44px}.ctr .btn{width:44px;height:44px}.vchip button,.plist button,.steps button,.eligchips button,.panel .chip,.panel button.x{min-height:44px}input[type=checkbox]{width:24px;height:24px}summary{min-height:44px;display:flex;align-items:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1079,6 +1079,7 @@ function testRole(role){
   const go=()=>{if(Object.keys(NET.tokens).filter(k=>+k<n).length>=n){
       S.seats=[...Array(S.n).keys()];distribute();const i=S.players.findIndex(p=>p.role===role);
       if(i>0){[S.players[0].role,S.players[i].role]=[S.players[i].role,S.players[0].role];fixGroups()}
+      else if(i<0&&S.players[0].role!==role){const x=(S.extra||[]).indexOf(role);if(x>=0){S.extra[x]=S.players[0].role;S.players[0].role=role;fixGroups()}}
       TD.sel=0;TD.open=true;post()}
     else if(tries++<60)setTimeout(go,150);else toast("Les joueurs simulés ne se sont pas connectés.")};
   go()}
@@ -1558,14 +1559,30 @@ function rGmWall(){const v=GM.view||(lsg(GMK)?"unlock":"new");
   else if(v==="resume")h=`<p>Code de la partie et code du meneur.</p>${inp("gcode","CODE",5).replace('placeholder="CODE"',`placeholder="CODE" value="${esc(GM.code||"")}"`).replace('type="tel" inputmode="numeric"','type="text" autocapitalize="characters"')}${inp("gpin","······",6)}<button class="btn primary" data-act="gm-resume" ${GM.busy?"disabled":""}>${GM.busy?"Recherche…":"Reprendre la partie"}</button>${lsg(GMK)?'<button class="btn sm" data-act="gm-view" data-v="unlock">Retour</button>':""}`;
   else h=`<p>Choisissez un code de meneur à 6 chiffres. Il protège la partie : il faudra le saisir pour devenir meneur ou changer d'appareil.</p>${inp("gpin","······",6)}<button class="btn primary" data-act="gm-new">Créer la partie</button>`;
   return `<div class="landing"><div><h1>Maître du jeu</h1></div>${tabs}${h}${GM.msg?`<p class="warn">${esc(GM.msg)}</p>`:""}<button class="btn sm" data-act="gm-back">← Retour</button></div>`}
-function rLost(){return `<div style="position:fixed;inset:0;z-index:99;background:rgba(10,12,20,.94);display:flex;align-items:center;justify-content:center;padding:24px"><div class="card col" style="max-width:420px;text-align:center"><h3>Partie reprise ailleurs</h3><p>Cette partie est maintenant contrôlée depuis un autre appareil.</p><button class="btn primary" data-act="gm-takeback">Reprendre le contrôle ici</button></div></div>`}
+function rLost(){return `<div role="dialog" aria-modal="true" aria-labelledby="lost-t" style="position:fixed;inset:0;z-index:99;background:rgba(10,12,20,.94);display:flex;align-items:center;justify-content:center;padding:24px"><div class="card col" style="max-width:420px;text-align:center"><h3 id="lost-t">Partie reprise ailleurs</h3><p>Cette partie est maintenant contrôlée depuis un autre appareil.</p><button class="btn primary" data-act="gm-takeback">Reprendre le contrôle ici</button></div></div>`}
 const modeGet=()=>{try{return sessionStorage.getItem("lg-mode")}catch(e){return"gm"}};
 function rLanding(){if(GM.view!==""&&GM.view!=="home")return rGmWall();return `<div class="landing"><div><h1>Grimoire du Meneur</h1><small class="hint">Loups-Garous de Thiercelieux · Le Pacte</small></div>
   <p>Qui êtes-vous ?</p>
   <button class="btn primary" data-act="mode-gm">Je suis le maître du jeu</button>
   <button class="btn" data-act="mode-player">Je suis un joueur</button>
   ${S.phase==="game"?'<p class="hint">Une partie est en cours sur cet appareil : choisissez « maître du jeu » pour la reprendre.</p>':""}</div>`}
-function render(){const lan=STANDALONE&&!modeGet();document.getElementById("app").innerHTML=(NET.lost?rLost():"")+(lan?rLanding():S.phase==="game"?rGame():rSetup());fit();try{document.body.dataset.ph=S.phase==='game'&&S.cycle?S.cycle.t:''}catch(e){}try{netSync()}catch(e){}try{testDock()}catch(e){}}
+/* ---------- Focus (clavier, lecteur d'écran) ---------- */
+let FK=null,FSCREEN="";
+function focusKey(el){return el&&el!==document.body?{act:el.dataset&&el.dataset.act,id:el.dataset&&el.dataset.id,i:el.dataset&&el.dataset.i,v:el.dataset&&el.dataset.v,eid:el.id}:null}
+function focusSave(){FK=focusKey(document.activeElement)}
+function focusFind(k){if(!k)return null;if(k.eid)return document.getElementById(k.eid);if(!k.act)return null;
+  return [...document.querySelectorAll("[data-act]")].find(e=>e.dataset.act===k.act&&e.dataset.id===k.id&&e.dataset.i===k.i&&e.dataset.v===k.v)||null}
+function focusRestore(){
+  const sk=[S.phase,S.cycle&&S.cycle.t,S.cycle&&S.cycle.k,S.stepIdx,S.ui.detail,S.ui.tab,S.ui.menu,S.setupStep,GM.view,NET.lost,modeGet()].join("|"),changed=sk!==FSCREEN;FSCREEN=sk;
+  const lost=document.querySelector("[data-act=gm-takeback]");if(lost){lost.focus({preventScroll:true});return}
+  if(!changed){const el=focusFind(FK);if(el&&!el.disabled){el.focus({preventScroll:true});return}if(FK)return}
+  const t=document.querySelector("#screen input:not([disabled])")||document.querySelector("#screen .panel .btn.primary:not(:disabled)")||document.querySelector("#screen .btn.primary:not(:disabled)")||document.querySelector("#screen .panel .btn:not(:disabled)");
+  if(t)t.focus({preventScroll:true})}
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;
+  if(TEST&&TD.open){TD.open=false;testDock();return}
+  if(S.ui.menu){ui(()=>{S.ui.menu=false;S.ui.confirm=null});return}
+  if(S.ui.detail!=null){ui(()=>S.ui.detail=null)}});
+function render(){const lan=STANDALONE&&!modeGet();focusSave();document.getElementById("app").innerHTML=(NET.lost?rLost():"")+`<div id="screen" ${NET.lost?"inert aria-hidden=\"true\"":""}>${lan?rLanding():S.phase==="game"?rGame():rSetup()}</div>`;focusRestore();fit();try{document.body.dataset.ph=S.phase==='game'&&S.cycle?S.cycle.t:''}catch(e){}try{netSync()}catch(e){}try{testDock()}catch(e){}}
 let rw=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>40&&!drag){rw=innerWidth;render()}else fit()});
 render();
 if(STANDALONE&&modeGet()==="gm"&&netOK())netStart();

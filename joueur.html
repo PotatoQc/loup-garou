@@ -7,9 +7,9 @@
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--fd:'IM Fell English SC',Georgia,serif;--fb:'Alegreya Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
---bg1:#0e1220;--bg2:#1a2038;--surface:rgba(30,37,62,.78);--surface2:rgba(52,62,98,.72);--line:rgba(165,178,235,.24);--ink:#eeebf8;--muted:#a9afca;--accent:#e6cb8c;--accent2:#c9a54e;--accent-ink:#1b1608;--loup:#ff7f6d;--village:#92d3a3;--solo:#c6a9f4;--shadow:0 12px 32px rgba(0,0,0,.38);--glow:rgba(230,203,140,.16)}
+--bg1:#0e1220;--bg2:#1a2038;--surface:rgba(30,37,62,.78);--surface2:rgba(52,62,98,.72);--line:rgba(165,178,235,.24);--ink:#eeebf8;--muted:#a9afca;--accent:#e6cb8c;--accent2:#c9a54e;--accent-ink:#1b1608;--loup:#ff8d7c;--village:#92d3a3;--solo:#c6a9f4;--shadow:0 12px 32px rgba(0,0,0,.38);--glow:rgba(230,203,140,.16)}
 body[data-theme=night]{--bg1:#04061a;--bg2:#0c1233;--surface:rgba(15,21,52,.82);--surface2:rgba(34,45,96,.66);--line:rgba(132,152,255,.22);--ink:#e6eaff;--muted:#8f9acb;--accent:#aebfff;--accent2:#7f95f0;--accent-ink:#070c2a;--glow:rgba(140,162,255,.22)}
-body[data-theme=day]{color-scheme:light;--bg1:#fff4d9;--bg2:#f5d596;--surface:rgba(255,253,246,.94);--surface2:rgba(255,236,196,.95);--line:rgba(160,105,30,.28);--ink:#3a2910;--muted:#80663d;--accent:#c4570c;--accent2:#e8862a;--accent-ink:#fff8ec;--loup:#b3261e;--village:#2c7447;--solo:#6a46b4;--shadow:0 12px 28px rgba(130,75,10,.2);--glow:rgba(255,196,90,.45)}
+body[data-theme=day]{color-scheme:light;--bg1:#fff4d9;--bg2:#f5d596;--surface:rgba(255,253,246,.94);--surface2:rgba(255,236,196,.95);--line:rgba(160,105,30,.28);--ink:#3a2910;--muted:#6b5230;--accent:#9c4208;--accent2:#b34f0b;--accent-ink:#fff8ec;--loup:#b3261e;--village:#2c7447;--solo:#6a46b4;--shadow:0 12px 28px rgba(130,75,10,.2);--glow:rgba(255,196,90,.45)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
 body{background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:18px/1.45 var(--fb);padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left));-webkit-tap-highlight-color:transparent;transition:color .6s}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .8s}
@@ -20,11 +20,11 @@ main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 0 56
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 h1{font:400 25px var(--fd);margin:0;color:var(--accent);letter-spacing:.02em}
 h2{margin:0}
-.hint{color:var(--muted);font-size:15px;margin:0}
+.hint{color:var(--muted);font-size:16px;margin:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:999px;padding:5px 14px 5px 10px;font:400 17px var(--fd);backdrop-filter:blur(8px)}
 .pill svg{width:20px;height:20px;flex:none}
-.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:15px}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:16px}
 .who b{color:var(--ink);font-weight:700}.who .cap{color:var(--accent)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);backdrop-filter:blur(12px);animation:rise .4s ease both}
 button,input{font:inherit;color:inherit}
@@ -60,7 +60,7 @@ input.nm{font-size:22px;letter-spacing:0;text-transform:none}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--loup) 38%,transparent);z-index:0}.bar span,.bar b{position:relative;z-index:1}
 .look{border-color:var(--accent);text-align:center}
 .c-loup-t{color:var(--loup)}.c-village-t{color:var(--village)}.c-solo-t{color:var(--solo)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:4px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:15px}.chips span.x{opacity:.5;text-decoration:line-through}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:5px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:16px}.chips span.x{opacity:.5;text-decoration:line-through}
 .timer{text-align:center;font-size:44px;font-variant-numeric:tabular-nums;font-family:var(--fd);line-height:1.1}.timer.low{color:var(--loup)}
 .night{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--muted)}
 .night .moonwrap{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(170,190,255,.28),transparent 68%);animation:float 6s ease-in-out infinite}
@@ -74,7 +74,7 @@ details summary{cursor:pointer;color:var(--accent);min-height:44px;display:flex;
 </style>
 </head>
 <body>
-<main id="app"></main>
+<main id="app" aria-live="polite"></main>
 <script>if(!/[?&]sim=/.test(location.search))document.write('<script src="fb.bundle.js"><\/script>')</script>
 <script>
 const $=document.getElementById("app");
@@ -185,8 +185,17 @@ function draw(){
       h+=roleH;
       if(st.dead&&st.dead.length&&st.ph!=="day")h+=`<p class="hint">Morts : ${st.dead.map(esc).join(", ")}</p>`}}
   else h+=`<div class="card"><p>Chargement…</p></div>`;
-  if(h===lastDraw)return;lastDraw=h;const act=document.activeElement&&document.activeElement.id,val=act?document.activeElement.value:null;$.innerHTML=h;if(act){const n=document.getElementById(act);if(n){n.value=val;n.focus()}}
+  if(h===lastDraw)return;lastDraw=h;
+  const ae=document.activeElement,fk=ae&&ae!==document.body?{eid:ae.id,a:ae.dataset&&ae.dataset.a,id:ae.dataset&&ae.dataset.id,i:ae.dataset&&ae.dataset.i}:null,val=fk&&fk.eid?ae.value:null;
+  $.innerHTML=h;
+  const sk=[V.step,theme,S0&&S0.act&&S0.act.key,S0&&S0.vote&&S0.vote.rnd,S0&&S0.res&&S0.res.id,V.reveal].join("|"),changed=sk!==V.sk;V.sk=sk;
+  let t=null;
+  if(fk&&fk.eid){t=document.getElementById(fk.eid);if(t&&val!=null)t.value=val}
+  else if(fk&&fk.a&&!changed)t=[...$.querySelectorAll("[data-a]")].find(e=>e.dataset.a===fk.a&&e.dataset.id===fk.id&&e.dataset.i===fk.i);
+  if(!t&&changed&&!SIM)t=$.querySelector("input")||$.querySelector("button.primary:not(:disabled)")||$.querySelector(".cands button")||$.querySelector("button:not(:disabled)");
+  if(t&&!t.disabled)t.focus({preventScroll:true});
 }
+addEventListener("keydown",e=>{if(e.key==="Escape"&&V.reveal){V.reveal=false;draw()}});
 $.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
   if(a==="join"){const c=clean(document.getElementById("code").value);if(c.length<4){V.msg="Code trop court.";draw();return}code=c;V.joined=!!ls.get("lg-joined-"+code);V.st=null;start()}
   else if(a==="change"){V.un.forEach(f=>{try{f()}catch(e){}});V.un=[];clearInterval(hb);ls.del("lg-code");code="";V.st=null;V.step="code";V.msg="";lastDraw="";draw()}
