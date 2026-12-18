@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grimoire du Meneur · Choisir la palette</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{background:#0c0e14;color:#ece8df;font:500 19px/1.4 'Cormorant Garamond',Georgia,serif;padding-bottom:110px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+h1{font:400 clamp(30px,6vw,48px)/1.1 'IM Fell English SC',Georgia,serif;margin:28px 0 8px;color:#e9cf8e}
+h2{font:400 26px 'IM Fell English SC',Georgia,serif;margin:30px 0 6px;color:#e9cf8e}
+p{margin:0 0 12px;color:#b4b8c8;max-width:68ch}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}
+.pc{background:#151926;border:2px solid #2a3147;border-radius:12px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:8px}
+.pc[aria-pressed=true]{border-color:#e9cf8e;box-shadow:0 0 0 3px rgba(233,207,142,.25)}
+.pc b{font:400 22px 'IM Fell English SC',Georgia,serif}.pc small{color:#b4b8c8;font-size:17px}
+.sw{display:flex;border-radius:8px;overflow:hidden;height:34px}.sw i{flex:1}
+.mini{display:flex;gap:6px;justify-content:center}
+.sc{position:relative;overflow:hidden}.sc>.in{transform-origin:top left;position:absolute;left:0;top:0}
+.phones{display:flex;gap:20px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory}.phones>div{flex:none;scroll-snap-align:start}
+.cap{font-size:15px;color:#b4b8c8;text-align:center;margin:6px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(10,12,20,.95);backdrop-filter:blur(10px);border-top:1px solid #333b52;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.sticky .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:17px}
+.sticky b{color:#e9cf8e}.sticky button{font:700 17px 'Cormorant Garamond',serif;background:#e9cf8e;color:#1b1608;border:0;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+/* ===== écrans ===== */
+.ph{width:360px;height:720px;border-radius:38px;border:8px solid #000;position:relative;overflow:hidden;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--ink);padding:16px;display:flex;flex-direction:column;gap:10px;font:500 19px/1.3 'Cormorant Garamond',Georgia,serif}
+.ph .top{margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+.ph h4{margin:0;font:400 22px 'IM Fell English SC',Georgia,serif;color:var(--acc)}
+.pill{border:1px solid var(--acc);border-radius:4px;padding:2px 12px;font:400 15px 'IM Fell English SC',serif;color:var(--acc);background:var(--s2)}
+.who{font-size:15px;color:var(--mut)}.who b{color:var(--ink)}
+.cd{background:var(--s);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.cd h5{margin:0;font:400 20px 'IM Fell English SC',serif;color:var(--ink)}.cd p{margin:0;color:var(--mut);font-size:16px}
+.btn1{font:700 19px 'Cormorant Garamond',serif;min-height:46px;border-radius:6px;border:1px solid rgba(0,0,0,.35);background:linear-gradient(180deg,var(--b1),var(--b2));color:var(--bink);width:100%}
+.btn2{font:700 18px 'Cormorant Garamond',serif;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--s2);color:var(--ink);width:100%}
+.rt{position:relative;width:100%;aspect-ratio:1/1;max-width:290px;margin:0 auto}
+.rt::before{content:"";position:absolute;inset:15%;border-radius:50%;border:1px dashed var(--line)}
+.rt .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--acc);font:400 18px 'IM Fell English SC',serif;text-align:center}
+.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700;width:60px}
+.seat i{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--s2);display:flex;align-items:center;justify-content:center;font:400 20px 'IM Fell English SC',serif;font-style:normal;color:var(--acc)}
+.seat.on i{background:var(--acc);color:var(--accink);border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent)}
+.cb{width:170px;aspect-ratio:1/1;margin:0 auto;border-radius:6px;overflow:hidden;border:3px solid var(--cc);box-shadow:0 0 26px color-mix(in srgb,var(--cc) 40%,transparent)}.cb img{width:100%;height:100%;object-fit:cover;display:block}
+.rn{text-align:center;font:400 32px 'IM Fell English SC',serif;margin:0}.camp{text-align:center;font:400 20px 'IM Fell English SC',serif;color:var(--cc);margin:0}
+.moon{width:100px;height:100px;border-radius:50%;margin:auto auto 6px;background:radial-gradient(circle at 35% 35%,#f6f1dc,#bfc6e8 60%,#8d97c8);box-shadow:0 0 60px var(--glow,rgba(180,200,255,.5))}
+.wait{margin:auto;text-align:center}.wait p{font:400 26px 'IM Fell English SC',serif;color:var(--ink);margin:0}.wait span{color:var(--mut);font-size:17px}
+.tm{text-align:center;font:400 40px/1 'IM Fell English SC',serif}
+.gm{background:var(--g2);color:var(--ink);padding:16px;border-radius:6px;border:1px solid var(--line);font:500 19px/1.4 'Cormorant Garamond',serif;--s:#0000}
+.gm .pn{background:var(--s);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.gm .tabs{display:flex;gap:16px;border-bottom:1px solid var(--line)}.gm .tabs span{padding:6px 0;color:var(--mut);font:400 16px 'IM Fell English SC',serif}.gm .tabs .on{color:var(--acc);border-bottom:2px solid var(--acc)}
+.sc2{border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);padding:10px 14px;font-style:italic;font-size:20px}
+.tokens{display:flex;flex-wrap:wrap;gap:8px}
+.tk{border:1px solid color-mix(in srgb,var(--c) 60%,var(--line));background:color-mix(in srgb,var(--c) 16%,var(--s2));border-radius:6px;padding:6px 12px;min-width:92px;display:flex;flex-direction:column}
+.tk b{font-size:16px}.tk small{color:var(--c);font-size:14px;font-weight:700}
+.rows{display:flex;flex-direction:column;gap:6px}
+.rw{display:grid;grid-template-columns:50px 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:6px;background:color-mix(in srgb,var(--c) 10%,var(--s2))}
+.rw img{width:50px;height:50px;border-radius:5px;object-fit:cover}.rw b{display:block;font:400 18px 'IM Fell English SC',serif;color:var(--c)}.rw small{color:var(--mut);font-size:15px;line-height:1.2;display:block}
+.ct{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;background:var(--s)}.ct span{min-width:22px;text-align:center;font-weight:700}.ct u{text-decoration:none;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.panelp{padding:14px;border-radius:12px;background:#0f1320;border:1px solid #232a40}
+</style></head><body>
+<div class="wrap">
+<h1>Choisir la palette</h1>
+<p>Six palettes complètes appliquées aux mêmes écrans : préparation, nuit, jour, meneur, listes de rôles. Touchez-en une pour la voir en grand. Tous les textes respectent un contraste d'au moins 4,5 contre 1.</p>
+<div class="gal" id="gal" role="group" aria-label="Palettes"></div>
+<h2 id="t1">Écrans des joueurs</h2><p>Faites défiler sur le côté : préparation, attente de nuit, action de nuit, jour et vote.</p>
+<div class="phones" id="phones"></div>
+<h2>Écran du meneur</h2>
+<div class="grid2"><div id="gm"></div><div id="rows"></div></div>
+</div>
+<div class="sticky"><div class="wrap"><div>Ma palette : <b id="o"></b></div><button id="copy">Copier mon choix</button></div></div>
+<script>
+const P=[{"k": "encre", "n": "Encre et or", "d": "La palette actuelle : bleu nuit, or pour les actions, camps francs. Classique et lisible.", "loup": "#ff6b57", "vil": "#4fd1a1", "sol": "#b58cff", "loupD": "#a8261a", "vilD": "#1f6b45", "solD": "#5b3bb0", "prep": {"g1": "#2a1a4a", "g2": "#08060f", "s": "#1a1330", "s2": "#2e2352", "line": "#6e5cae", "ink": "#f3eefc", "mut": "#b7aad8", "acc": "#f0c75e", "accink": "#1a1405", "b1": "#f7d97e", "b2": "#dcae3c", "bink": "#1a1405"}, "night": {"g1": "#1b2a6b", "g2": "#05060f", "s": "#101630", "s2": "#1e2854", "line": "#4d62b0", "ink": "#eef0fb", "mut": "#a8b1d8", "acc": "#f0c75e", "accink": "#1a1405", "b1": "#f7d97e", "b2": "#dcae3c", "bink": "#1a1405"}, "day": {"g1": "#fff3d2", "g2": "#f2c27a", "s": "#fffaf0", "s2": "#fcecc8", "line": "#a98b57", "ink": "#33200a", "mut": "#6a5230", "acc": "#8a1f12", "accink": "#fff8ea", "b1": "#4a2e14", "b2": "#2c1a0a", "bink": "#f6dc9a"}}, {"k": "foret", "n": "Forêt et ambre", "d": "Verts profonds de la forêt, ambre de lanterne. Chaleureux, très « conte ».", "loup": "#ff7b5c", "vil": "#9be07a", "sol": "#c9a0ff", "loupD": "#a62e17", "vilD": "#2d6a1e", "solD": "#6a3fb5", "prep": {"g1": "#1d3a2a", "g2": "#07100b", "s": "#12231a", "s2": "#1e3a2b", "line": "#4f8466", "ink": "#eef5e2", "mut": "#a9c4ae", "acc": "#f4b942", "accink": "#241700", "b1": "#ffd072", "b2": "#e5a02a", "bink": "#241700"}, "night": {"g1": "#0f3a47", "g2": "#040d10", "s": "#0d1f26", "s2": "#16343f", "line": "#3f7f92", "ink": "#e8f4f4", "mut": "#9fc3c8", "acc": "#f4b942", "accink": "#241700", "b1": "#ffd072", "b2": "#e5a02a", "bink": "#241700"}, "day": {"g1": "#f1f3d2", "g2": "#bcd68c", "s": "#fbfaec", "s2": "#e9efc9", "line": "#7f9d5e", "ink": "#22301a", "mut": "#52663f", "acc": "#a5410f", "accink": "#fff4e0", "b1": "#2f5a1f", "b2": "#1d3d12", "bink": "#f5f0c0"}}, {"k": "bordeaux", "n": "Bordeaux et ivoire", "d": "Vin sombre, ivoire doré, vert d'eau pour le village. Théâtral et élégant.", "loup": "#ff6f7f", "vil": "#6fe0c6", "sol": "#e0a8ff", "loupD": "#a3182c", "vilD": "#16705a", "solD": "#7a3aa8", "prep": {"g1": "#4a1830", "g2": "#12060c", "s": "#26101c", "s2": "#3d1a2e", "line": "#8e4a6c", "ink": "#fbf0ea", "mut": "#d9b8c4", "acc": "#f2d9a0", "accink": "#2a1606", "b1": "#f8e6b8", "b2": "#dcc07a", "bink": "#2a1606"}, "night": {"g1": "#2a1a52", "g2": "#08050f", "s": "#1b1232", "s2": "#2c1f4f", "line": "#6f58b0", "ink": "#f4effb", "mut": "#bba9dd", "acc": "#f2d9a0", "accink": "#2a1606", "b1": "#f8e6b8", "b2": "#dcc07a", "bink": "#2a1606"}, "day": {"g1": "#fff0e6", "g2": "#f0bfae", "s": "#fffaf5", "s2": "#fbe3d8", "line": "#b0786a", "ink": "#3a1420", "mut": "#6e4a50", "acc": "#8c1730", "accink": "#fff4ee", "b1": "#6a1228", "b2": "#430a19", "bink": "#fbe6c0"}}, {"k": "minuit", "n": "Minuit et argent", "d": "Bleus froids et lueur de lune argentée. Calme, moderne, très contrasté entre jour et nuit.", "loup": "#ff7886", "vil": "#62e6b8", "sol": "#d3a6ff", "loupD": "#b01e35", "vilD": "#14705a", "solD": "#5a3cc0", "prep": {"g1": "#1d2a55", "g2": "#070a16", "s": "#111a36", "s2": "#1d2b57", "line": "#5a76b8", "ink": "#eef3ff", "mut": "#a9bbe0", "acc": "#8fd0ff", "accink": "#06182b", "b1": "#b6e1ff", "b2": "#6db9f0", "bink": "#06182b"}, "night": {"g1": "#0c2a5e", "g2": "#03060f", "s": "#0b1730", "s2": "#14284f", "line": "#3f68b0", "ink": "#eaf2ff", "mut": "#9fb6dc", "acc": "#8fd0ff", "accink": "#06182b", "b1": "#b6e1ff", "b2": "#6db9f0", "bink": "#06182b"}, "day": {"g1": "#eaf4ff", "g2": "#b4d4f2", "s": "#fbfdff", "s2": "#dcebf9", "line": "#6f94bd", "ink": "#10223a", "mut": "#445d7c", "acc": "#14509a", "accink": "#f2f8ff", "b1": "#14509a", "b2": "#0c3470", "bink": "#eaf4ff"}}, {"k": "braise", "n": "Braise et charbon", "d": "Gris charbon neutre et orange braise. Sobre, très net : les camps ressortent le plus.", "loup": "#ff5a5a", "vil": "#3fdcaa", "sol": "#b794ff", "loupD": "#b01f1f", "vilD": "#0b6e50", "solD": "#6a3fc4", "prep": {"g1": "#2b2b33", "g2": "#0b0b0e", "s": "#17171c", "s2": "#25252d", "line": "#585866", "ink": "#f5f3ef", "mut": "#b4b2bc", "acc": "#ff9f43", "accink": "#1f0f00", "b1": "#ffb866", "b2": "#f08a20", "bink": "#1f0f00"}, "night": {"g1": "#1d2638", "g2": "#06080d", "s": "#12161f", "s2": "#1d2432", "line": "#4a5670", "ink": "#f2f4f8", "mut": "#aeb6c6", "acc": "#ff9f43", "accink": "#1f0f00", "b1": "#ffb866", "b2": "#f08a20", "bink": "#1f0f00"}, "day": {"g1": "#f6f2ea", "g2": "#d9d2c4", "s": "#ffffff", "s2": "#efeae0", "line": "#8c8576", "ink": "#1a1a1a", "mut": "#57534a", "acc": "#b23608", "accink": "#ffffff", "b1": "#262626", "b2": "#0d0d0d", "bink": "#ffb866"}}, {"k": "daltonien", "n": "Trois camps, trois couleurs", "d": "Bleu, orange et magenta : les camps se distinguent même en daltonisme. Le plus clair pour ne pas se perdre.", "loup": "#ff9a2e", "vil": "#5bb4ff", "sol": "#f070d8", "loupD": "#b24a00", "vilD": "#0b5aa8", "solD": "#a1208a", "prep": {"g1": "#26244f", "g2": "#07070f", "s": "#15142c", "s2": "#242248", "line": "#6462a8", "ink": "#f4f3fc", "mut": "#b5b3da", "acc": "#ffe066", "accink": "#1f1800", "b1": "#fff0a0", "b2": "#f0cf3a", "bink": "#1f1800"}, "night": {"g1": "#16275c", "g2": "#04060f", "s": "#0e1630", "s2": "#18264e", "line": "#4663b0", "ink": "#eef2fc", "mut": "#a6b3da", "acc": "#ffe066", "accink": "#1f1800", "b1": "#fff0a0", "b2": "#f0cf3a", "bink": "#1f1800"}, "day": {"g1": "#fffbe6", "g2": "#f3dc8a", "s": "#ffffff", "s2": "#fbf1c8", "line": "#a8964a", "ink": "#241d05", "mut": "#5e5427", "acc": "#0b4a96", "accink": "#ffffff", "b1": "#0b4a96", "b2": "#073268", "bink": "#ffffff"}}];
+const NAMES=["Alice","Bastien","Chloé","David","Emma","Félix","Gaëlle"];
+let cur=localStorage.getItem('lg-pal')||'encre';
+const $=id=>document.getElementById(id);
+function vars(p,m){const t=p[m],d=m==="day",s=d?"D":"";return `--g1:${t.g1};--g2:${t.g2};--s:${t.s};--s2:${t.s2};--line:${t.line};--ink:${t.ink};--mut:${t.mut};--acc:${t.acc};--accink:${t.accink};--b1:${t.b1};--b2:${t.b2};--bink:${t.bink};--loup:${p["loup"+s]};--vil:${p["vil"+s]};--sol:${p["sol"+s]};--glow:${d?"#ffe29a":"rgba(160,180,255,.5)"}`}
+const ptop=(l)=>`<div class="top"><h4>❦ Loup-Garou ❦</h4><span class="pill">${l}</span></div><div class="who"><b>Alice</b> · ★ Capitaine · 7 en vie sur 8</div>`;
+const table=(sel,mid)=>`<div class="rt"><div class="mid">${mid}</div>${NAMES.slice(1).map((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/6;return `<div class="seat ${i===sel?'on':''}" style="left:${50+40*Math.cos(a)}%;top:${50+40*Math.sin(a)}%"><i>${n[0]}</i>${n}</div>`}).join("")}</div>`;
+const phones=p=>[
+ ["Préparation",`<div class="ph" style="${vars(p,'prep')}">${ptop('✦ Préparation')}<div class="cb" style="--cc:var(--vil)"><img src="../cartes/voyante.jpg" alt=""></div><h3 class="rn">Voyante</h3><p class="camp" style="color:var(--vil)">Camp du village</p><div class="cd"><h5>Votre objectif</h5><p>Avec le village, éliminer tous les Loups-Garous.</p></div><button class="btn2">Cacher la carte</button></div>`],
+ ["Nuit : attente",`<div class="ph" style="${vars(p,'night')}">${ptop('☾ Nuit 2')}<div class="wait"><div class="moon"></div><p>La nuit est tombée</p><span>Fermez les yeux et attendez le matin.</span></div></div>`],
+ ["Nuit : action",`<div class="ph" style="${vars(p,'night')}">${ptop('☾ Nuit 2')}<div class="cd"><h5>La Voyante</h5><p>Qui voulez-vous sonder ?</p>${table(1,'Touchez<br>un joueur')}<button class="btn1">Valider</button></div></div>`],
+ ["Jour : vote",`<div class="ph" style="${vars(p,'day')}">${ptop('☀ Jour 3')}<div class="cd" style="align-items:center"><span class="who">Temps de débat</span><div class="tm">3:32</div></div><div class="cd"><h5>Vote du village</h5>${table(2,'Votre vote')}<button class="btn1">Confirmer mon vote</button></div></div>`]];
+const gm=p=>`<div class="gm" style="${vars(p,'night')}"><div class="tabs"><span class="on">Tour</span><span>Joueurs</span><span>Rôles</span><span>Journal</span></div><div class="pn"><div style="font:400 14px 'IM Fell English SC',serif;letter-spacing:.14em;color:var(--mut)">NUIT 2 · ÉTAPE 4 SUR 7</div><h3 style="margin:0;font:400 26px 'IM Fell English SC',serif">Les Loups-Garous</h3><div class="sc2">« Loups-Garous, réveillez-vous. Désignez votre victime. »</div><div class="tokens">${[["Alice","Voyante","vil"],["Bastien","Loup-Garou","loup"],["Chloé","Sorcière","vil"],["David","Flûtiste","sol"],["Emma","Chasseur","vil"],["Félix","Loup-Garou","loup"]].map(x=>`<div class="tk" style="--c:var(--${x[2]})"><b>${x[0]}</b><small>${x[1]}</small></div>`).join("")}</div><button class="btn1">Valider</button></div></div>`;
+const rows=p=>`<div class="gm" style="${vars(p,'night')}"><div class="rows">${[["lg","Loup-Garou","Dévorent un joueur chaque nuit.","loup",2],["voyante","Voyante","Sonde le rôle d'un joueur par nuit.","vil",1],["sorciere","Sorcière","Une potion de vie, une de mort.","vil",1],["flute","Joueur de Flûte","Charme deux joueurs par nuit.","sol",0]].map(r=>`<div class="rw" style="--c:var(--${r[3]})"><img src="../cartes/${r[0]}.jpg" alt=""><div><b>${r[1]}</b><small>${r[2]}</small></div><div class="ct"><u>−</u><span>${r[4]}</span><u>+</u></div></div>`).join("")}</div></div>`;
+const sc=(h,s)=>`<div class="sc" style="width:${360*s}px;height:${720*s}px"><div class="in" style="transform:scale(${s})">${h}</div></div>`;
+function paint(){const p=P.find(x=>x.k===cur);
+ $('gal').innerHTML=P.map(q=>{const n=q.night;return `<div class="pc" role="button" tabindex="0" data-k="${q.k}" aria-pressed="${q.k===cur}"><div class="mini">${sc(phones(q)[2][1],.3)}${sc(phones(q)[3][1],.3)}${sc(phones(q)[0][1],.3)}</div><div class="sw" aria-hidden="true">${[n.g1,n.s2,n.acc,q.loup,q.vil,q.sol,q.day.g2].map(c=>`<i style="background:${c}"></i>`).join("")}</div><b>${q.n}</b><small>${q.d}</small></div>`}).join("");
+ $('phones').innerHTML=phones(p).map(([c,h])=>`<div>${h}<p class="cap">${c}</p></div>`).join("");
+ $('gm').innerHTML=gm(p);$('rows').innerHTML=rows(p);
+ $('o').textContent=p.n;try{localStorage.setItem('lg-pal',cur)}catch(e){}}
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('pc')){e.preventDefault();cur=e.target.dataset.k;paint()}});
+document.addEventListener('click',e=>{const b=e.target.closest('.pc');if(b){cur=b.dataset.k;paint();return}
+ if(e.target.id==='copy'){const t=`Ma palette : « ${P.find(x=>x.k===cur).n} ».`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{e.target.textContent='Copié ✓'},()=>prompt('Copiez ce texte :',t));setTimeout(()=>e.target.textContent='Copier mon choix',2000)}});
+paint();
+</script></body></html>
