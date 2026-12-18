@@ -6,56 +6,96 @@
 <title>Loup-Garou · Joueur</title>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#10131b;--surface:#181d29;--surface2:#212737;--line:#343c54;--ink:#ece4cf;--muted:#9aa1b6;--moon:#e3c888;--loup:#d8634d;--village:#8cbb98;--solo:#b79be4}
+:root{color-scheme:dark;--fd:'IM Fell English SC',Georgia,serif;--fb:'Alegreya Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+--bg1:#0e1220;--bg2:#1a2038;--surface:rgba(30,37,62,.78);--surface2:rgba(52,62,98,.72);--line:rgba(165,178,235,.24);--ink:#eeebf8;--muted:#a9afca;--accent:#e6cb8c;--accent2:#c9a54e;--accent-ink:#1b1608;--loup:#ff7f6d;--village:#92d3a3;--solo:#c6a9f4;--shadow:0 12px 32px rgba(0,0,0,.38);--glow:rgba(230,203,140,.16)}
+body[data-theme=night]{--bg1:#04061a;--bg2:#0c1233;--surface:rgba(15,21,52,.82);--surface2:rgba(34,45,96,.66);--line:rgba(132,152,255,.22);--ink:#e6eaff;--muted:#8f9acb;--accent:#aebfff;--accent2:#7f95f0;--accent-ink:#070c2a;--glow:rgba(140,162,255,.22)}
+body[data-theme=day]{color-scheme:light;--bg1:#fff4d9;--bg2:#f5d596;--surface:rgba(255,253,246,.94);--surface2:rgba(255,236,196,.95);--line:rgba(160,105,30,.28);--ink:#3a2910;--muted:#80663d;--accent:#c4570c;--accent2:#e8862a;--accent-ink:#fff8ec;--loup:#b3261e;--village:#2c7447;--solo:#6a46b4;--shadow:0 12px 28px rgba(130,75,10,.2);--glow:rgba(255,196,90,.45)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--ink);font:18px/1.4 'Alegreya Sans',system-ui,sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
-main{max-width:520px;margin:0 auto;padding:18px 0 40px;display:flex;flex-direction:column;gap:16px}
-h1{font:400 26px 'IM Fell English SC',Georgia,serif;margin:0;color:var(--moon)}
+body{background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:18px/1.45 var(--fb);padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left));-webkit-tap-highlight-color:transparent;transition:color .6s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .8s}
+body[data-theme=night]::before{opacity:1;background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1.2px 1.2px at 78% 12%,#fffb 50%,transparent 51%),radial-gradient(1.4px 1.4px at 44% 32%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 90% 44%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 25% 66%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 62% 80%,#fff8 50%,transparent 51%),radial-gradient(1.3px 1.3px at 8% 90%,#fff6 50%,transparent 51%),radial-gradient(1.1px 1.1px at 70% 58%,#fff8 50%,transparent 51%)}
+body[data-theme=day]::before{opacity:1;background:radial-gradient(60vmax 38vmax at 90% -6%,var(--glow),transparent 62%)}
+body[data-theme=dusk]::before{opacity:1;background:radial-gradient(70vmax 40vmax at 50% -8%,var(--glow),transparent 65%)}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 0 56px;display:flex;flex-direction:column;gap:14px;animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font:400 25px var(--fd);margin:0;color:var(--accent);letter-spacing:.02em}
+h2{margin:0}
 .hint{color:var(--muted);font-size:15px;margin:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:999px;padding:5px 14px 5px 10px;font:400 17px var(--fd);backdrop-filter:blur(8px)}
+.pill svg{width:20px;height:20px;flex:none}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:15px}
+.who b{color:var(--ink);font-weight:700}.who .cap{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);backdrop-filter:blur(12px);animation:rise .4s ease both}
 button,input{font:inherit;color:inherit}
-button{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:52px;text-align:left}
-button.primary{background:var(--moon);color:#1c170a;border-color:var(--moon);font-weight:700;text-align:center}
-button:disabled{opacity:.45}
+button{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:56px;text-align:left;cursor:pointer;transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
+button:active:not(:disabled){transform:scale(.98)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:linear-gradient(180deg,var(--accent),var(--accent2));color:var(--accent-ink);border-color:transparent;font-weight:700;text-align:center;font-size:19px;box-shadow:0 6px 18px var(--glow)}
+button:disabled{opacity:.42;cursor:not-allowed}
+input{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;font-size:28px;letter-spacing:.2em;text-transform:uppercase;width:100%;color:var(--ink)}
 input.nm{font-size:22px;letter-spacing:0;text-transform:none}
-input{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;font-size:28px;letter-spacing:.2em;text-transform:uppercase;width:100%}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.top .me{color:var(--muted);font-size:16px}
-.pill{border:1px solid var(--moon);color:var(--moon);border-radius:999px;padding:3px 12px;font-size:15px}
-.cardbox{aspect-ratio:1/1;width:100%;border-radius:20px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:radial-gradient(120% 120% at 50% 0,#2a3145,#181d29);text-align:center;padding:12px;overflow:hidden;position:relative}
-.cardbox.back{font-family:'IM Fell English SC',serif;font-size:26px;color:var(--moon)}
-.cardbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cardbox .initial{font:400 96px 'IM Fell English SC',serif;color:var(--moon);opacity:.85}
-.c-loup{border-color:var(--loup)}.c-village{border-color:var(--village)}.c-solo{border-color:var(--solo)}
-.rname{font:400 34px 'IM Fell English SC',serif;text-align:center;margin:0}
-.camp{text-align:center;font-weight:700}.camp.loup{color:var(--loup)}.camp.village{color:var(--village)}.camp.solo{color:var(--solo)}
-.dead{border-color:var(--loup);background:rgba(216,99,77,.12);text-align:center;font-size:20px}
-.win{border-color:var(--moon);background:rgba(227,200,136,.12);text-align:center;font-size:22px}
 .cands{display:flex;flex-direction:column;gap:8px}
-.cands button.sel{border-color:var(--moon);background:rgba(227,200,136,.18);font-weight:700}
+.cands button{display:flex;align-items:center;gap:12px}
+.cands button span.t{flex:1}
+.cands button.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,transparent);font-weight:700;box-shadow:inset 0 0 0 1px var(--accent)}
+.av{width:34px;height:34px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);font:400 18px var(--fd)}
+.ck{font-style:normal;color:var(--accent);font-weight:700}
+.cardbox{position:relative;overflow:hidden;aspect-ratio:1/1;width:100%;border-radius:26px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:radial-gradient(120% 120% at 50% 0,rgba(255,255,255,.08),transparent 60%),var(--surface2);padding:0;box-shadow:var(--shadow)}
+.cardbox.back{font-family:var(--fd);font-size:26px;color:var(--accent);text-align:center;background:radial-gradient(90% 90% at 50% 30%,var(--glow),transparent 70%),var(--surface);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--glow),var(--shadow)}}
+.cardbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cardbox .initial{font:400 96px var(--fd);color:var(--accent);opacity:.85}
+.c-loup{border-color:var(--loup)}.c-village{border-color:var(--village)}.c-solo{border-color:var(--solo)}
+.rname{font:400 36px var(--fd);text-align:center;margin:0}
+.camp{text-align:center;font-weight:700;margin:0}.camp.loup{color:var(--loup)}.camp.village{color:var(--village)}.camp.solo{color:var(--solo)}
+.dead{border-color:var(--loup);background:color-mix(in srgb,var(--loup) 14%,var(--surface));text-align:center;font-size:20px}
+.win{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface));text-align:center;font-size:22px}
 .rev{display:flex;flex-direction:column;gap:4px;font-size:16px;color:var(--muted)}
-.slots{display:flex;flex-direction:column;gap:8px}
-.err{color:#e7a95c}
-.night{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#6f7794}
-.night .moon{font-size:84px;color:#4a5170}
-.act b{font-size:20px}.act .big{font-size:22px;margin:4px 0}.victim{background:rgba(216,99,77,.15);border-radius:10px;padding:10px}
+.err{color:#f0b062;margin:0}body[data-theme=day] .err{color:#a04a00}
+.act b,.res b{font-size:20px}.act .big{font-size:22px;margin:4px 0}
+.victim{background:color-mix(in srgb,var(--loup) 15%,transparent);border-radius:14px;padding:12px;margin:0}
 .res .big{font-size:20px;margin:6px 0}.tally{display:flex;flex-direction:column;gap:6px;margin:8px 0}
-.bar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden}
-.bar i{position:absolute;left:0;top:0;bottom:0;background:rgba(216,99,77,.35);z-index:0}.bar span,.bar b{position:relative;z-index:1}
-.look{border-color:var(--moon);text-align:center}
+.bar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--surface2);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--loup) 38%,transparent);z-index:0}.bar span,.bar b{position:relative;z-index:1}
+.look{border-color:var(--accent);text-align:center}
+.c-loup-t{color:var(--loup)}.c-village-t{color:var(--village)}.c-solo-t{color:var(--solo)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:4px 12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:15px}.chips span.x{opacity:.5;text-decoration:line-through}
+.timer{text-align:center;font-size:44px;font-variant-numeric:tabular-nums;font-family:var(--fd);line-height:1.1}.timer.low{color:var(--loup)}
+.night{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--muted)}
+.night .moonwrap{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(170,190,255,.28),transparent 68%);animation:float 6s ease-in-out infinite}
+.night svg{width:96px;height:96px;filter:drop-shadow(0 0 18px rgba(170,190,255,.55))}
+.night p{margin:0;font:400 26px var(--fd);color:var(--ink)}
+@keyframes float{50%{transform:translateY(-8px)}}
+.dayhead{display:flex;align-items:center;gap:14px}.dayhead svg{width:54px;height:54px;flex:none;filter:drop-shadow(0 0 14px var(--glow))}
+.dayhead h2{font:400 26px var(--fd);color:var(--accent)}
+details summary{cursor:pointer;color:var(--accent);min-height:44px;display:flex;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main id="app"></main>
-<script src="fb.bundle.js"></script>
+<script>if(!/[?&]sim=/.test(location.search))document.write('<script src="fb.bundle.js"><\/script>')</script>
 <script>
 const $=document.getElementById("app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const QP=new URLSearchParams(location.search),SIMP=QP.get("sim"),SIM=SIMP!==null&&window.parent!==window&&!!(parent.FB&&parent.FB.sim);
+if(SIM)window.FB=parent.FB;
+const PFX=SIM?"sim"+SIMP+"-":"";
+const ls={get(k){try{return localStorage.getItem(PFX+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(PFX+k,v)}catch(e){}},del(k){try{localStorage.removeItem(PFX+k)}catch(e){}}};
 const clean=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
 let code=clean(new URLSearchParams(location.search).get("c"))||clean(ls.get("lg-code"));
+if(SIM){ls.set("lg-tok",QP.get("t")||"");ls.set("lg-joined-"+code,"1");ls.set("lg-name",QP.get("n")||"")}
 let tok=ls.get("lg-tok");if(!tok||tok.length<20){tok=Array.from({length:3},()=>Math.random().toString(36).slice(2)).join("").slice(0,24).padEnd(24,"x");ls.set("lg-tok",tok)}
 const V={step:code?"connect":"code",game:undefined,joined:!!ls.get("lg-joined-"+code),seenJoin:false,st:null,photo:null,reveal:false,msg:"",stat:"",un:[]};
 let hb=null,lastDraw="";
+async function wl(){try{if(!SIM&&navigator.wakeLock&&document.visibilityState==="visible")V.wl=await navigator.wakeLock.request("screen")}catch(e){}}
+wl();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wl()});
+addEventListener("offline",()=>{V.off=true;draw()});addEventListener("online",()=>{V.off=false;draw()});
+setInterval(()=>{if(V.st&&V.st.timer)draw()},1000);
+const av=n=>`<span class="av">${esc(String(n||"?").trim().charAt(0).toUpperCase())}</span>`;
+const ICON={sun:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="32" r="11" fill="currentColor" fill-opacity=".25"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7"/></svg>',moon:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M44 8a24 24 0 1 0 12 36A20 20 0 0 1 44 8Z" fill="currentColor" fill-opacity=".22"/></svg>',star:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M32 8l6 16 17 1-13 11 4 17-14-10-14 10 4-17L9 25l17-1Z" fill="currentColor" fill-opacity=".22"/></svg>'};
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function errText(e){const c=(e&&(e.code||e.message))||"";
   if(/permission/i.test(c))return"Accès refusé par la base de données.";
   if(/network|unavailable|offline/i.test(c))return"Réseau indisponible.";
@@ -101,11 +141,11 @@ function joinName2(name){
 function sendAct(o){const a=V.st&&V.st.act;if(!a)return;FB.actPut(code,tok,{key:a.key,ts:Date.now(),...o}).then(()=>{V.sent=true;draw()}).catch(e=>{V.msg=errText(e);draw()})}
 function tog(id){const a=V.st.act;V.none=false;V.sel=V.sel||[];const i=V.sel.indexOf(id);if(i>=0)V.sel.splice(i,1);else{if(a.max===1)V.sel=[id];else if(V.sel.length<a.max)V.sel.push(id)}V.sent=false;draw()}
 function actHTML(a){
-  const btn=(c,on,act,extra="")=>`<button class="${on?"sel":""}" data-a="${act}" data-id="${c.id}">${on?"✓ ":""}${esc(c.name)}</button>`;
+  const btn=(c,on,act,extra="")=>`<button class="${on?"sel":""}" data-a="${act}" data-id="${c.id}">${av(c.name)}<span class="t">${esc(c.name)}</span>${on?'<i class="ck">✓</i>':""}</button>`;
   const sel=V.sel||[];
   if(a.k==="pick"){const ok=sel.length>=a.min&&sel.length<=a.max;
     return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text||"")}</p><div class="cands">${a.cands.map(c=>btn(c,sel.includes(c.id),"atog")).join("")}</div><button class="primary" data-a="asend" ${ok?"":"disabled"}>${V.sent&&!V.none&&!a.isNone?"Choix envoyé ✓ (modifier)":"Valider"}</button>${a.none?`<button class="${V.none||a.isNone?"sel":""}" data-a="anone">${V.none||a.isNone?"✓ ":""}${esc(a.none)}</button>`:""}</div>`}
-  if(a.k==="wolves")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text)}</p><div class="cands">${a.cands.map(c=>btn(c,a.mine===c.id,"awolf")).join("")}<button class="${a.mine===-1?"sel":""}" data-a="awolf" data-id="-1">${a.mine===-1?"✓ ":""}${esc(a.none)}</button></div><div class="rev">${a.votes.map(v=>`<span>${esc(v.name)} → ${v.to==null?"…":esc(v.to)}</span>`).join("")}</div></div>`;
+  if(a.k==="wolves")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text)}</p><div class="cands">${a.cands.map(c=>btn(c,a.mine===c.id,"awolf")).join("")}<button class="${a.mine===-1?"sel":""}" data-a="awolf" data-id="-1"><span class="t">${a.mine===-1?"✓ ":""}${esc(a.none)}</span></button></div><div class="rev">${a.votes.map(v=>`<span>${esc(v.name)} → ${v.to==null?"…":esc(v.to)}</span>`).join("")}</div></div>`;
   if(a.k==="witch")return `<div class="card act"><b>${esc(a.title)}</b>${a.victim?`<p class="victim">🐾 Victime des loups : <b>${esc(a.victim)}</b></p>`:'<p class="hint">Aucune victime à montrer cette nuit.</p>'}${a.canLife?`<button class="${V.life?"sel":""}" data-a="alife">${V.life?"✓ ":""}Sauver ${esc(a.victim)} (potion de vie)</button>`:'<p class="hint">Pas de potion de vie utilisable.</p>'}${a.canKill?`<p class="hint">Potion de mort : désignez un joueur, ou personne.</p><div class="cands">${a.cands.map(c=>btn(c,sel.includes(c.id),"atog")).join("")}</div>`:'<p class="hint">Plus de potion de mort.</p>'}<button class="primary" data-a="asend">${V.sent&&!V.none&&!a.isNone?"Choix envoyé ✓ (modifier)":"Valider mes choix"}</button><button class="${V.none||a.isNone?"sel":""}" data-a="awnone">${V.none||a.isNone?"✓ ":""}Ne rien faire cette nuit</button></div>`;
   if(a.k==="choice")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text||"")}</p><div class="cands">${a.choices.map((l,i)=>`<button class="${a.mine===i?"sel":""}" data-a="achoice" data-i="${i}">${a.mine===i?"✓ ":""}${esc(l)}</button>`).join("")}</div></div>`;
   if(a.k==="info")return `<div class="card act"><b>${esc(a.title)}</b><p class="hint">${esc(a.text)}</p><p>Avec vous : <b>${a.names.map(esc).join(", ")}</b></p></div>`;
@@ -116,26 +156,34 @@ function vpick(id){const st=V.st;if(!st||!st.vote||st.vote.locked)return;V.vp={r
 function vconfirm(){const st=V.st;if(!st||!st.vote||st.vote.locked||!V.vp||V.vp.rnd!==st.vote.rnd)return;vote(V.vp.id)}
 function vote(id){const st=V.st;if(!st||!st.vote||st.vote.locked)return;st.vote.mine=id;draw();FB.votePut(code,tok,{target:id,rnd:st.vote.rnd,ts:Date.now()}).catch(e=>{V.msg=errText(e);draw()})}
 function draw(){
-  const s=V.step;let h=`<div class="top"><h1>Loup-Garou</h1>${V.st&&V.st.cycle?`<span class="pill">${esc(V.st.cycle)}</span>`:""}</div>`;
+  const s=V.step,S0=V.st,theme=S0&&S0.started&&s==="play"?(S0.winner?"day":S0.ph==="night"?"night":S0.ph==="day"?"day":"dusk"):"dusk";
+  document.body.dataset.theme=theme;
+  let h=`<div class="top"><h1>Loup-Garou</h1>${S0&&S0.cycle?`<span class="pill">${S0.ph==="night"?ICON.moon:S0.ph==="day"?ICON.sun:ICON.star}${esc(S0.cycle)}</span>`:""}</div>`;
+  if(V.off)h+=`<p class="err">⚠ Connexion perdue : votre téléphone est hors ligne. Les choix ne partiront qu'au retour du réseau.</p>`;
   if(V.msg)h+=`<p class="err">${esc(V.msg)}</p>`;
   if(s==="code")h+=`<div class="card"><p>Entrez le code affiché par le meneur.</p><input id="code" value="${esc(code)}" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="Code de la partie"><button class="primary" data-a="join">Rejoindre</button></div>`;
   else if(s==="connect")h+=`<div class="card"><p>Partie <b>${esc(code)}</b></p><p class="hint">${esc(V.stat||"")}</p><p class="hint">Si rien ne se passe, vérifiez que le meneur a l'écran ouvert sur l'étape « Connexion ».</p><button data-a="change">Changer de code</button></div>`;
   else if(s==="name"){const g=V.game||{};h+=`<div class="card"><p>Quel est votre nom ?</p><input id="pname" class="nm" value="${esc(ls.get("lg-name")||"")}" maxlength="20" autocomplete="off" aria-label="Votre nom"><p class="hint" style="margin:10px 0 4px">Code secret à 4 chiffres (retenez-le : il permet de revenir si vous perdez la page)</p><input id="ppin" class="nm" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Code secret"><button class="primary" data-a="joinname">${g.started||g.free===0?"Reprendre ma place":"Rejoindre la partie"}</button>${g.started?'<p class="hint">La partie a déjà commencé : entrez le même nom et le même code secret pour reprendre votre place.</p>':g.free===0?'<p class="hint">La partie est complète : seuls les joueurs déjà inscrits peuvent se reconnecter.</p>':""}</div>`}
-  else if(s==="play"&&V.st){const st=V.st;h+=`<p class="hint">${esc(st.name)}${st.captain?" · ★ Capitaine":""}</p>`;
+  else if(s==="play"&&V.st){const st=V.st;h+=`<div class="who"><b>${esc(st.name)}</b>${st.captain?'<span class="cap">★ Capitaine</span>':""}${st.started&&st.nTotal?`<span>${st.nAlive} en vie sur ${st.nTotal}</span>`:""}</div>`;
+    if(st.timer&&st.alive!==undefined){const left=st.timer.end?Math.max(0,st.timer.end-Math.floor(Date.now()/1000)):st.timer.left;h+=`<div class="card" style="text-align:center"><span class="hint">Temps de débat</span><div class="timer ${left<=30?"low":""}">${fmt(left)}</div></div>`}
     if(!st.started)h+=`<div class="card"><p>Vous êtes connecté·e, <b>${esc(st.name)}</b>.</p><p class="hint">La partie va commencer. Gardez cet écran ouvert.</p></div>`;
-    else if(st.look)h+=`<div class="card act look"><b>Regardez votre écran</b>${st.look.partner?`<p class="big">♥ Vous êtes amoureux·se de <b>${esc(st.look.partner)}</b></p><p class="hint">Ne le dites à personne… sauf si vous voulez le trahir.</p>`:'<p class="big">Vous n\'êtes pas amoureux·se.</p>'}</div>`;
-    else if(st.act)h+=actHTML(st.act);
-    else if(st.night&&st.alive)h+=`<div class="night"><div class="moon">☾</div><p>La nuit est tombée.</p><p class="hint">Fermez les yeux et attendez le matin.</p></div>`;
+    else if(st.look&&!st.winner)h+=`<div class="card act look"><b>Regardez votre écran</b>${st.look.partner?`<p class="big">♥ Vous êtes amoureux·se de <b>${esc(st.look.partner)}</b></p><p class="hint">Ne le dites à personne… sauf si vous voulez le trahir.</p>`:'<p class="big">Vous n\'êtes pas amoureux·se.</p>'}</div>`;
+    else if(st.act&&!st.winner)h+=actHTML(st.act);
+    else if(st.night&&st.alive&&!st.winner)h+=`<div class="night"><div class="moonwrap">${ICON.moon}</div><p>La nuit est tombée</p><span class="hint">Fermez les yeux et attendez le matin.</span></div>`;
     else if(st.dealt===false)h+=`<div class="card"><p>Les cartes vont être distribuées.</p><p class="hint">Attendez le signal du meneur.</p></div>`;
     else{const r=st.role;
-      if(st.winner)h+=`<div class="card win">Victoire : <b>${esc(st.winner)}</b></div>`;
+      if(st.ph==="day"&&!st.winner)h+=`<div class="card"><div class="dayhead">${ICON.sun}<div><h2>${st.alive?"Le village débat":"Le village débat sans vous"}</h2><span class="hint">${st.alive?"Écoutez, accusez, défendez-vous.":"Observez en silence."}</span></div></div>${st.living&&st.living.length?`<div class="chips">${st.living.map(n=>`<span>${esc(n)}</span>`).join("")}${(st.dead||[]).map(n=>`<span class="x">${esc(n)}</span>`).join("")}</div>`:""}</div>`;
+      if(st.winner)h+=`<div class="card win">Victoire : <b>${esc(st.winner)}</b></div>${st.final?`<div class="card"><b>Les rôles de chacun</b><div class="rev">${st.final.map(x=>`<span class="c-${esc(x.camp)}-t">${x.alive?"":"† "}${esc(x.name)} : ${esc(x.role)}</span>`).join("")}</div></div>`:""}`;
       if(!st.alive)h+=`<div class="card dead">Vous êtes mort·e. Silence jusqu'à la fin de la partie.</div>`;
+      const pre=h;h="";
       if(!V.reveal)h+=`<button class="cardbox back" data-a="reveal" style="text-align:center">Touchez pour voir<br>votre carte</button><p class="hint" style="text-align:center">Assurez-vous que personne ne regarde.</p>`;
       else h+=`<div class="cardbox c-${esc(r.c)}" data-a="hide"><span class="initial">${esc(r.n.charAt(0))}</span><img src="${V.photo?esc(V.photo):"cartes/"+encodeURIComponent(r.key)+".jpg"}" alt="" onerror="this.remove()"></div><h2 class="rname">${esc(r.n)}</h2><p class="camp ${esc(r.c)}">${r.c==="loup"?"Camp des loups":r.c==="solo"?"Solitaire":"Camp du village"}</p><p class="hint" style="text-align:center">${esc(r.d)}</p>${r.mates&&r.mates.length?`<div class="card"><b>Vos alliés loups</b><div>${r.mates.map(esc).join(", ")}</div></div>`:""}${r.lover?`<div class="card"><b>♥ Vous êtes amoureux·se de</b><div>${esc(r.lover)}</div></div>`:""}<button data-a="hide">Cacher la carte</button>`;
-      if(st.res){const t=st.res,mx=Math.max(1,...t.tally.map(x=>x.n));h+=`<div class="card res"><b>Résultat : ${esc(t.title)}</b>${t.outcome?`<p class="big">${esc(t.outcome)}</p>`:""}<div class="tally">${t.tally.map(x=>`<div class="bar"><span>${esc(x.name)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join("")||'<p class="hint">Aucune voix.</p>'}</div>${t.rows.length?`<details><summary>Qui a voté pour qui</summary><div class="rev">${t.rows.map(x=>`<span>${esc(x.from)} → ${esc(x.to)}</span>`).join("")}</div></details>`:""}</div>`}
-      if(st.vote&&st.alive&&!st.noVote){const v=st.vote;h+=`<div class="card"><b>${esc(v.title||"Vote du village")}</b><p class="hint">${v.locked?"Le vote est fermé.":esc(v.txt||"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture.")}</p><div class="cands">${v.cands.map(c=>{const s=(V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine)===c.id;return `<button class="${s?"sel":""}" data-a="vpick" data-id="${c.id}" ${v.locked?"disabled":""}>${s?"✓ ":""}${esc(c.name)}</button>`}).join("")}</div>${(()=>{if(v.locked)return"";const sel=V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine,done=v.mine!=null&&v.mine===sel;return `<button class="primary" data-a="vconfirm" ${sel==null||done?"disabled":""}>${done?"Vote envoyé ✓":"Confirmer mon vote"}</button>${done?'<p class="hint">Vous pouvez encore changer de choix, puis reconfirmer.</p>':""}`})()}</div>`}
+      const roleH=h;h=pre;
+      if(st.vote&&st.alive&&!st.noVote){const v=st.vote;h+=`<div class="card"><b>${esc(v.title||"Vote du village")}</b><p class="hint">${v.locked?"Le vote est fermé.":esc(v.txt||"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture.")}</p><div class="cands">${v.cands.map(c=>{const s=(V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine)===c.id;return `<button class="${s?"sel":""}" data-a="vpick" data-id="${c.id}" ${v.locked?"disabled":""}>${av(c.name)}<span class="t">${esc(c.name)}</span>${s?'<i class="ck">✓</i>':""}</button>`}).join("")}</div>${(()=>{if(v.locked)return"";const sel=V.vp&&V.vp.rnd===v.rnd?V.vp.id:v.mine,done=v.mine!=null&&v.mine===sel;return `<button class="primary" data-a="vconfirm" ${sel==null||done?"disabled":""}>${done?"Vote envoyé ✓":"Confirmer mon vote"}</button>${done?'<p class="hint">Vous pouvez encore changer de choix, puis reconfirmer.</p>':""}`})()}</div>`}
       else if(st.vote&&st.noVote&&st.alive)h+=`<div class="card"><p>Vous ne votez plus.</p></div>`;
-      if(st.dead&&st.dead.length)h+=`<p class="hint">Morts : ${st.dead.map(esc).join(", ")}</p>`}}
+      if(st.res){const t=st.res,mx=Math.max(1,...t.tally.map(x=>x.n));h+=`<div class="card res"><b>Résultat : ${esc(t.title)}</b>${t.outcome?`<p class="big">${esc(t.outcome)}</p>`:""}<div class="tally">${t.tally.map(x=>`<div class="bar"><span>${esc(x.name)}</span><i style="width:${Math.round(x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join("")||'<p class="hint">Aucune voix.</p>'}</div>${t.rows.length?`<details><summary>Qui a voté pour qui</summary><div class="rev">${t.rows.map(x=>`<span>${esc(x.from)} → ${esc(x.to)}</span>`).join("")}</div></details>`:""}</div>`}
+      h+=roleH;
+      if(st.dead&&st.dead.length&&st.ph!=="day")h+=`<p class="hint">Morts : ${st.dead.map(esc).join(", ")}</p>`}}
   else h+=`<div class="card"><p>Chargement…</p></div>`;
   if(h===lastDraw)return;lastDraw=h;const act=document.activeElement&&document.activeElement.id,val=act?document.activeElement.value:null;$.innerHTML=h;if(act){const n=document.getElementById(act);if(n){n.value=val;n.focus()}}
 }

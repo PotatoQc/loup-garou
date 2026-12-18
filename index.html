@@ -128,7 +128,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--surface2);b
 
 /* panel */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);max-height:calc(100vh - 20px);overflow:auto}
-@media (max-width:960px){.panel{position:static;max-height:none}}
+@media (max-width:960px){.panel{position:static;max-height:none}.game .panel{order:-1}}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
 .tabs button{background:none;border:none;padding:6px 10px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button.cur{color:var(--moon);border-color:var(--moon)}
@@ -268,6 +268,11 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--surface2);b
 .landing h1{font-size:34px;margin:0}
 .landing .btn{min-height:68px;font-size:20px;width:100%}
 .phb{background:var(--surface2);border:1px solid var(--moon);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#testdock{position:fixed;right:8px;bottom:8px;z-index:80;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#testdock #td-body{display:none;flex-direction:column;width:min(96vw,390px);height:min(78vh,740px);background:var(--surface);border:1px solid var(--moon);border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #000a}
+#testdock.open #td-body{display:flex}#testdock.open #td-tog{display:none}
+.td-head{display:flex;gap:6px;padding:8px;align-items:center;border-bottom:1px solid var(--line)}.td-head select{flex:1;min-width:0;background:var(--surface2);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}
+#td-frames{flex:1;min-height:0}#td-frames iframe{width:100%;height:100%;border:0;background:#10131b}
 .foldbtn{display:none}
 .vchip{display:inline-flex;border:1px solid var(--line);background:var(--surface2);border-radius:999px;overflow:hidden}
 .vchip button{background:none;border:none;padding:6px 12px;font-size:14px}
@@ -289,6 +294,32 @@ details.manual summary{cursor:pointer;color:var(--muted);font-size:14px;margin-b
   .script{font-size:17px}
   .panel{padding:12px}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Couche moderne ===== */
+:root{--r-card:18px;--shadow:0 10px 30px rgba(0,0,0,.36)}
+body{background:radial-gradient(900px 500px at 88% -10%,rgba(227,200,136,.10),transparent 60%),linear-gradient(180deg,#0d1018,#151b2b) fixed;transition:background .6s}
+body[data-ph=night]{background:radial-gradient(900px 520px at 80% -10%,rgba(120,140,255,.17),transparent 60%),linear-gradient(180deg,#060919,#0e1532) fixed}
+body[data-ph=day]{background:radial-gradient(900px 520px at 86% -10%,rgba(255,190,90,.18),transparent 60%),linear-gradient(180deg,#15120e,#241d14) fixed}
+.card,.panel{border-radius:var(--r-card);box-shadow:var(--shadow);background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 60%),var(--surface)}
+.btn{border-radius:12px;min-height:44px;padding:10px 16px;font-weight:500;transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.sm{min-height:36px;padding:6px 12px;border-radius:10px}
+.btn.primary{background:linear-gradient(180deg,#f2dca6,var(--moon));box-shadow:0 5px 16px rgba(227,200,136,.24)}
+.btn.on{box-shadow:inset 0 0 0 1px var(--moon)}
+input,select,textarea{border-radius:12px;min-height:44px;padding:10px 12px}
+textarea{min-height:80px}
+.steps span,.steps button{min-height:38px;display:inline-flex;align-items:center;padding:6px 14px}
+.steps span.cur{background:var(--moon-soft)}
+.cyc{display:inline-flex;gap:8px;align-items:center;backdrop-filter:blur(6px)}
+.cyc::before{content:"✦";font-size:14px}
+body[data-ph=night] .cyc::before{content:"☾"}body[data-ph=day] .cyc::before{content:"☀"}
+.script{border-radius:12px;font-size:17px;line-height:1.5}
+.rrow,.vchip button{border-radius:12px}
+.tabs button{min-height:42px}
+.notes,.confirmrow{border-radius:12px}
+:focus-visible{outline:3px solid var(--moon)!important;outline-offset:2px}
+@media (pointer:coarse){.btn.sm{min-height:42px}.ctr .btn{width:40px;height:40px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -431,6 +462,26 @@ const CLAW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3c-1.5 6-.5 
 let photos={},assetsApi=null,dbApi=null,photoRole=null;
 try{photos=JSON.parse(localStorage.getItem(KEY+"-photos")||"{}")||{}}catch(e){photos={}}
 const STANDALONE=!(window.claude&&window.claude.use);
+/* ---------- Mode test : base de données simulée en mémoire ---------- */
+const TESTK=KEY+"-test";
+const TEST=(()=>{try{return localStorage.getItem(TESTK)==="1"&&STANDALONE}catch(e){return false}})();
+const SIM=(()=>{const store={},subs=new Set(),cl=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
+  const kids=p=>Object.keys(store).filter(k=>k.startsWith(p+"/")&&!k.slice(p.length+1).includes("/"));
+  const val=(kind,p)=>kind==="get"?cl(store[p]):Object.fromEntries(kids(p).map(k=>[k.slice(p.length+1),cl(store[k])]));
+  const pump=()=>setTimeout(()=>subs.forEach(s=>s.run()),0);
+  const on=(kind,p,cb)=>{const s={last:undefined,run(){const v=JSON.stringify(val(kind,p));if(v!==this.last){this.last=v;cb(JSON.parse(v))}}};subs.add(s);setTimeout(()=>s.run(),0);return()=>subs.delete(s)};
+  const upd=(p,d)=>{store[p]={...(store[p]||{}),...d};pump();return Promise.resolve()};
+  const set=(p,d)=>{store[p]=cl(d);pump();return Promise.resolve()};
+  const del=p=>{delete store[p];pump();return Promise.resolve()};
+  const g=c=>"games/"+c;
+  return{sim:true,ready:Promise.resolve("simhost"),onError(){},
+    gameSet:(c,d)=>upd(g(c)+"/meta",d),gameOn:(c,cb)=>on("get",g(c)+"/meta",cb),
+    joinsOn:(c,cb)=>on("col",g(c)+"/joins",v=>cb(v||{})),joinPut:(c,t,d)=>upd(g(c)+"/joins/"+t,d),joinDel:(c,t)=>del(g(c)+"/joins/"+t),joinOn:(c,t,cb)=>on("get",g(c)+"/joins/"+t,cb),
+    cardPut:(c,t,d)=>upd(g(c)+"/cards/"+t,d),cardDel:(c,t)=>del(g(c)+"/cards/"+t),cardOn:(c,t,cb)=>on("get",g(c)+"/cards/"+t,cb),
+    votesOn:(c,cb)=>on("col",g(c)+"/votes",v=>cb(v||{})),votePut:(c,t,d)=>upd(g(c)+"/votes/"+t,d),
+    actsOn:(c,cb)=>on("col",g(c)+"/acts",v=>cb(v||{})),actPut:(c,t,d)=>set(g(c)+"/acts/"+t,d),
+    gmPut:(t,d)=>set("gm/"+t,d),gmGet:t=>Promise.resolve(cl(store["gm/"+t])),gmTokSet:()=>Promise.resolve(),claim:()=>Promise.resolve()}})();
+if(TEST)window.FB=SIM;
 const DEFAULT_CARDS=new Set("ancien ange bouc chasseur chevalier chienloup comedien corbeau cupidon enfant flute freres gitane gml idiot infect juge lg loupblanc montreur petitefille renard salvateur sectaire servante soeurs sorciere villageois villvill voleur voyante".split(" "));
 const photoURL=r=>photos[r]?(String(photos[r]).startsWith("data:")?photos[r]:"/_blob/"+photos[r]):(STANDALONE&&DEFAULT_CARDS.has(r)?"cartes/"+r+".jpg":null);
 function initials(n){const w=n.split(/[\s-]+/).filter(x=>!/^(de|des|du|la|le|l'|à|d'|aux)$/i.test(x));return w.length>1?(w[0][0]+w[1][0]).toUpperCase():w[0].slice(0,2)}
@@ -819,7 +870,7 @@ function snapRes(kind,outcome){
 function capRender(){
   const {m,L}=capLeaders(),pv=cpvOf(),n=Object.keys(pv).filter(k=>P(+k)&&P(+k).alive).length,tot=S.players.filter(p=>p.alive&&NET.conns[p.id]).length;
   const rows=S.seats.map(id=>P(id)).filter(p=>p.alive).map(p=>{const c=capCount(p.id);return `<span class="vchip ${c?"has":""} ${c&&c===m?"lead":""}"><button data-act="cap-pick" data-id="${p.id}">${esc(p.name)}${c?`<b class="num">${c}</b>`:""}</button></span>`}).join("");
-  const net=NET.peer?`<p class="hint">📱 <b>${n}</b> / ${tot} ont voté. <button class="btn sm" data-act="cpv-lock">${S.day.cpvLock?"Rouvrir le vote":"Fermer le vote et révéler"}</button></p>`:"";
+  const net=NET.peer?`<p class="hint">📱 <b>${n}</b> / ${tot} ont voté. <button class="btn sm" data-act="cpv-lock">${S.day.cpvLock?"Rouvrir le vote":"Fermer le vote et révéler"}</button>${(()=>{const w=S.players.filter(p=>p.alive&&NET.tokens[p.id]!=null&&NET.conns[p.id]&&pv[p.id]==null).map(p=>esc(p.name));return w.length&&!S.day.cpvLock?`<br>En attente : ${w.join(", ")}`:""})()}</p>`:"";
   const v=L.length===1?`<p><b>${nm(L[0])}</b> a le plus de voix (${m}).</p>`:L.length>1?`<p class="warn">Égalité entre ${L.map(nm).join(", ")} : choisissez vous-même.</p>`:"";
   return `${net}<div class="row" style="flex-wrap:wrap">${rows}</div>${v}${pickUI(1,1,null,S.ui.sel.length?`Élire ${nm(S.ui.sel[0])}`:"Élire")}`}
 function syncLead(){const {L}=leaders();S.ui.sel=realVotes()&&L.length===1?[L[0]]:[]}
@@ -908,8 +959,11 @@ function netStateFor(id){
   const act=netAct(id);if(act)st.act=act;const lk=netLook(id);if(lk)st.look=lk;
   if(open){const cap=curStep()==="capitaine",pm=cap?cpvOf():pv;
     st.vote={rnd:netRnd(),cap,title:cap?"Élection du Capitaine":"Vote du village",txt:cap?"Touchez le joueur que vous voulez comme Capitaine. Vous pouvez changer d'avis jusqu'à la fermeture.":"Touchez le joueur à éliminer. Vous pouvez changer d'avis jusqu'à la fermeture.",
-      cands:S.players.filter(q=>q.alive).map(q=>({id:q.id,name:q.name})),mine:pm[id]??null,locked:cap?!!S.day.cpvLock:!!S.day.pvLock}}
+      cands:(S.seats.length?S.seats.map(P):S.players).filter(q=>q&&q.alive).map(q=>({id:q.id,name:q.name})),mine:pm[id]??null,locked:cap?!!S.day.cpvLock:!!S.day.pvLock}}
   if(S.vres)st.res=S.vres;
+  st.living=S.seats.map(P).filter(q=>q&&q.alive).map(q=>q.name);st.nAlive=S.players.filter(q=>q.alive).length;st.nTotal=S.players.length;
+  if(open&&curStep()==="vote"&&(T.run||T.left<T.total))st.timer={left:T.left,end:T.run&&T.end?Math.round(T.end/1000):0};
+  if(st.winner)st.final=S.seats.map(P).filter(Boolean).map(q=>({name:q.name,role:rn(q.role),alive:q.alive,camp:camp(q)}));
   return st}
 function netSmall(key,url){return new Promise(res=>{const im=new Image();im.onload=()=>{const m=320,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);NET.small[key]=c.toDataURL("image/jpeg",.72);res()};im.onerror=()=>{NET.small[key]="";res()};im.src=url})}
 function netSync(){
@@ -930,7 +984,8 @@ function netSync(){
 function netQR(){
   try{if(typeof qrcode!=="function")return"";const q=qrcode(0,"M");q.addData(netLink());q.make();
     return `<div class="qrbox" role="img" aria-label="Code QR à scanner par les joueurs">${q.createSvgTag({cellSize:6,margin:4,scalable:true})}</div><p class="hint" style="text-align:center">Les joueurs scannent ce code avec l'appareil photo de leur téléphone.</p>`}catch(e){return""}}
-function rNet(){
+function rNet(){return rNet0()+rTestCard()}
+function rNet0(){
   if(!netOK())return"";
   if(!NET.peer)return `<section class="card col"><h3>Joueurs sur téléphone</h3><p class="hint">Chaque joueur ouvre un lien sur son téléphone, reçoit sa carte en privé et vote depuis son écran.</p><div class="row"><button class="btn primary" data-act="net-start">Activer la connexion des joueurs</button></div></section>`;
   const slots=netSlots();
@@ -1004,6 +1059,74 @@ function phoneBanner(){
   if(ph.none)return `<div class="phb">📱 <b>${esc(P(ph.who).name)}</b> a choisi de <b>ne rien faire</b>. <button class="btn sm primary" data-act="pick-none">Valider : ne rien faire</button></div>`;
   return `<div class="phb">📱 <b>${esc(P(ph.who).name)}</b> a répondu ✓ La sélection est reportée ci-dessous.</div>`}
 
+/* ---------- Mode test : joueurs simulés ---------- */
+const TNAMES=["Alice","Bastien","Chloé","David","Emma","Félix","Gaëlle","Hugo","Inès","Jules","Karim","Léa","Manon","Noah","Olivia","Paul","Quentin","Rose","Samir","Tess","Ugo","Violette","William","Xavier","Yasmine","Zoé"];
+function testReset(on){try{if(on)localStorage.setItem(TESTK,"1");else localStorage.removeItem(TESTK);localStorage.removeItem(KEY+"-nettok");localStorage.removeItem(KEY+"-netcode")}catch(e){}location.reload()}
+function testFill(){if(!TEST||!NET.up){toast("Connexion en cours, réessayez dans un instant.");return false}
+  const used=new Set(S.names.map(x=>(x||"").trim().toLowerCase()).filter(Boolean));let k=0;
+  for(let i=0;i<S.n;i++){if(NET.tokens[i]!=null)continue;
+    const tok=("sim-"+NET.code+"-"+i+"-testtesttesttesttest").slice(0,30);
+    let name=(S.names[i]||"").trim();if(!name){do{name=TNAMES[(k++)%TNAMES.length]}while(used.has(name.toLowerCase())&&k<80);used.add(name.toLowerCase())}else S.names[i]="";
+    FB.joinPut(NET.code,tok,{name,ts:Date.now()})}
+  return true}
+function testRole(role){
+  if(!TEST||!R[role])return;if(S.phase==="game"){toast("Une partie est en cours : faites « Nouvelle partie » d'abord.");return}
+  const g=R[role].g||1,n=Math.max(7,g+4),c={};
+  if(role==="lg"){c.lg=3}else if(role==="villageois"){c.lg=2;c.villageois=n-2}else{c[role]=g;c.lg=2}
+  const used=Object.values(c).reduce((a,x)=>a+x,0);c.villageois=(c.villageois||0)+Math.max(0,n-used)+(c.voleur?2:0);
+  S.n=n;S.counts=c;S.names=[];S.seats=[...Array(n).keys()];S.setupStep=4;
+  if(!testFill())return;toast("Préparation de l'essai…");let tries=0;
+  const go=()=>{if(Object.keys(NET.tokens).filter(k=>+k<n).length>=n){
+      S.seats=[...Array(S.n).keys()];distribute();const i=S.players.findIndex(p=>p.role===role);
+      if(i>0){[S.players[0].role,S.players[i].role]=[S.players[i].role,S.players[0].role];fixGroups()}
+      TD.sel=0;TD.open=true;post()}
+    else if(tries++<60)setTimeout(go,150);else toast("Les joueurs simulés ne se sont pas connectés.")};
+  go()}
+function testAuto(){if(!TEST||!NET.up||S.phase!=="game")return;const pick=a=>a[Math.floor(Math.random()*a.length)];let n=0;
+  if(voteOpenNet()){const cap=curStep()==="capitaine";
+    S.players.filter(p=>p.alive&&(cap||!p.noVote)&&NET.tokens[p.id]!=null).forEach(p=>{const c=S.players.filter(q=>q.alive&&q.id!==p.id);if(!c.length)return;
+      FB.votePut(NET.code,NET.tokens[p.id],{target:pick(c).id,rnd:netRnd(),ts:Date.now()+n});n++});
+    toast(n?`${n} vote${n>1?"s":""} simulé${n>1?"s":""}.`:"Personne à faire voter.");return}
+  S.players.forEach(p=>{const tok=NET.tokens[p.id],a=tok&&netAct(p.id);if(!a)return;let d=null;
+    if(a.k==="pick"||a.k==="wolves"){const ids=a.cands.map(c=>c.id);
+      if(a.k==="wolves")d={sel:String(pick(ids))};
+      else if(a.none&&Math.random()<.25)d={sel:"",none:true};
+      else{const k=Math.min(ids.length,Math.max(a.min,1)+(a.max>a.min?Math.floor(Math.random()*(a.max-a.min+1)):0));d={sel:ids.slice().sort(()=>Math.random()-.5).slice(0,Math.min(k,a.max)).join(",")}}}
+    else if(a.k==="witch"){const ids=a.cands.map(c=>c.id).filter(i=>i!==p.id),kill=a.canKill&&Math.random()<.4,life=a.canLife&&Math.random()<.5;d={sel:kill?String(pick(ids)):"",life,none:!kill&&!life}}
+    else if(a.k==="choice")d={i:Math.floor(Math.random()*a.choices.length)};
+    if(d){FB.actPut(NET.code,tok,{key:a.key,ts:Date.now()+n,...d});n++}});
+  toast(n?`${n} réponse${n>1?"s":""} simulée${n>1?"s":""}.`:"Aucune réponse attendue à cette étape.")}
+const TD={open:false,sel:null,sig:""};
+function testDock(){
+  if(!TEST||!STANDALONE||modeGet()!=="gm"){const o=document.getElementById("testdock");if(o)o.remove();return}
+  let d=document.getElementById("testdock");
+  if(!d){d=document.createElement("div");d.id="testdock";
+    d.innerHTML=`<button id="td-tog" class="btn sm primary">🧪 Téléphones de test</button><div id="td-body"><div class="td-head"><button class="btn sm" id="td-prev" aria-label="Joueur précédent">◀</button><select id="td-who" aria-label="Voir comme"></select><button class="btn sm" id="td-next" aria-label="Joueur suivant">▶</button><button class="btn sm" id="td-auto" title="Faire répondre les joueurs simulés au hasard">🎲 Au hasard</button><button class="btn sm" id="td-x" aria-label="Fermer">✕</button></div><div id="td-frames"></div></div>`;
+    document.body.appendChild(d);
+    const ids=()=>Object.keys(NET.tokens).map(Number).sort((a,b)=>a-b);
+    const mv=s=>{const a=ids();if(!a.length)return;const i=Math.max(0,a.indexOf(TD.sel));TD.sel=a[(i+s+a.length)%a.length];testDock()};
+    d.querySelector("#td-tog").onclick=()=>{TD.open=!TD.open;testDock()};d.querySelector("#td-x").onclick=()=>{TD.open=false;testDock()};
+    d.querySelector("#td-prev").onclick=()=>mv(-1);d.querySelector("#td-next").onclick=()=>mv(1);
+    d.querySelector("#td-who").onchange=e=>{TD.sel=+e.target.value;testDock()};d.querySelector("#td-auto").onclick=testAuto}
+  const ids=Object.keys(NET.tokens).map(Number).sort((a,b)=>a-b),sel=d.querySelector("#td-who");
+  const lab=i=>{const p=S.phase==="game"?P(i):null;return p?`${p.name} · ${rn(p.role)}${p.alive?"":" †"}`:(S.names[i]||"Joueur "+(i+1))};
+  const sig=ids.map(i=>i+lab(i)).join("|");
+  if(sig!==TD.sig){TD.sig=sig;sel.innerHTML=ids.map(i=>`<option value="${i}">${esc(lab(i))}</option>`).join("")}
+  if(TD.sel==null||!ids.includes(TD.sel))TD.sel=ids[0]??null;sel.value=TD.sel==null?"":TD.sel;
+  d.classList.toggle("open",!!TD.open);
+  const fr=d.querySelector("#td-frames");
+  ids.forEach(i=>{let f=fr.querySelector(`iframe[data-i="${i}"]`);const tok=NET.tokens[i],src="joueur.html?c="+NET.code+"&sim="+i+"&t="+encodeURIComponent(tok)+"&n="+encodeURIComponent(S.names[i]||P(i)?.name||"Joueur "+(i+1));
+    if(f&&f.dataset.tok!==tok){f.remove();f=null}
+    if(!f&&(TD.open&&i===TD.sel)){f=document.createElement("iframe");f.dataset.i=i;f.dataset.tok=tok;f.src=src;f.title="Téléphone de "+(S.names[i]||i);fr.appendChild(f)}
+    if(f)f.style.display=(i===TD.sel)?"block":"none"});
+  fr.querySelectorAll("iframe").forEach(f=>{if(!ids.includes(+f.dataset.i))f.remove()})}
+if(TEST)setInterval(()=>{if(!NET.up)return;for(const id in NET.tokens)FB.joinPut(NET.code,NET.tokens[id],{ts:Date.now()})},20000);
+function rTestCard(){if(!STANDALONE)return"";
+  if(!TEST)return S.phase==="game"?"":`<section class="card col"><h3>🧪 Mode test</h3><p class="hint">Simule des joueurs sur cet appareil pour essayer un rôle ou une partie entière, sans téléphones. Rien n'est envoyé en ligne.</p><button class="btn" data-act="test-on">Activer le mode test</button></section>`;
+  const opts=Object.keys(R).map(k=>`<option value="${k}" ${(S.ui.testRole||"voyante")===k?"selected":""}>${esc(rn(k))}</option>`).join("");
+  return `<section class="card col"><h3>🧪 Mode test actif</h3><p class="hint">Les joueurs sont simulés sur cet appareil. Le bouton « Téléphones de test » (en bas à droite) affiche l'écran de chaque joueur : changez de joueur avec ◀ ▶ pour voir et jouer chaque rôle. 🎲 fait répondre les autres au hasard.</p>
+  ${S.phase==="game"?"":`<label>Essayer un rôle<select id="test-role-sel">${opts}</select></label><button class="btn primary" data-act="test-role">Lancer un essai avec ce rôle</button><button class="btn" data-act="test-fill">Ajouter des joueurs simulés (composition actuelle)</button>`}
+  <button class="btn" data-act="test-off">Quitter le mode test</button></section>`}
 const H={
   n:d=>ui(()=>{S.n=clampN(S.n+ +d.d);S.counts=suggest(S.n)}),
   cnt:d=>ui(()=>{const def=roleOf(d.r);let c=S.counts[d.r]||0;if(def.t==="group")c=c?0:def.g;else{c=Math.max(0,c+ +d.d);if(def.t!=="multi")c=Math.min(1,c)}S.counts[d.r]=c}),
@@ -1090,6 +1213,9 @@ const H={
   "cpv-lock":()=>ui(()=>{S.day.cpvLock=!S.day.cpvLock;if(S.day.cpvLock)snapRes("capitaine",null);else S.vres=null;capSync()}),
   "cap-pick":d=>ui(()=>{S.ui.sel=[+d.id]}),
   "net-start":()=>netStart(),
+  "test-on":()=>testReset(true),"test-off":()=>testReset(false),
+  "test-fill":()=>{if(testFill())toast("Joueurs simulés ajoutés.")},
+  "test-role":()=>testRole(S.ui.testRole||"voyante"),
   "manual-names":()=>ui(()=>{S.ui.manualNames=true}),
   "net-copy":()=>netCopy(),
   "net-kick":d=>netKick(+d.id),
@@ -1121,7 +1247,8 @@ document.addEventListener("click",e=>{if(noClick){noClick=false;e.preventDefault
   if(S.ui.menu&&!e.target.closest(".menuwrap")){S.ui.menu=false;S.ui.confirm=null;if(!b||b.disabled){post();return}}
   if(!b||b.disabled)return;H[b.dataset.act]?.(b.dataset,b)});
 document.addEventListener("change",e=>{const t=e.target;
-  if(t.id==="nplayers")ui(()=>{S.n=clampN(+t.value||10);S.counts=suggest(S.n)});
+  if(t.id==="test-role-sel"){S.ui.testRole=t.value;save()}
+  else if(t.id==="nplayers")ui(()=>{S.n=clampN(+t.value||10);S.counts=suggest(S.n)});
   else if(t.id==="captainOpt")ui(()=>S.captainOpt=t.checked);
   else if(t.dataset.ci!=null)ui(()=>S.comedien[+t.dataset.ci]=t.value);
   else if(t.dataset.imp!=null){IMP[+t.dataset.imp].role=t.value;render()}
@@ -1301,7 +1428,8 @@ function voteTally(){
   if(realVotes()){verdict=L.length===1?`<p><b>${nm(L[0])}</b> a le plus de voix (${m}).</p>`:`<p class="warn">Égalité entre ${L.map(nm).join(", ")} (${m} voix chacun).</p>`}
   else verdict=`<p class="hint">Touchez un nom (ou le jeton sur la table) pour ajouter une voix. Le capitaine compte double : touchez deux fois.</p>`;
   const tie=realVotes()&&L.length>1;
-  const net=NET.peer?`<p class="hint">Téléphones : <b>${Object.keys(pvOf()).filter(k=>P(+k)&&P(+k).alive).length}</b> / ${S.players.filter(p=>p.alive&&!p.noVote&&NET.conns[p.id]).length} ont voté. <button class="btn sm" data-act="pv-lock">${S.day.pvLock?"Rouvrir le vote":"Fermer le vote et révéler"}</button></p>`:"";
+  const wait=S.players.filter(p=>p.alive&&!p.noVote&&NET.tokens[p.id]!=null&&NET.conns[p.id]&&pvOf()[p.id]==null).map(p=>esc(p.name));
+  const net=NET.peer?`<p class="hint">Téléphones : <b>${Object.keys(pvOf()).filter(k=>P(+k)&&P(+k).alive).length}</b> / ${S.players.filter(p=>p.alive&&!p.noVote&&NET.conns[p.id]).length} ont voté. <button class="btn sm" data-act="pv-lock">${S.day.pvLock?"Rouvrir le vote":"Fermer le vote et révéler"}</button>${wait.length&&!S.day.pvLock?`<br>En attente : ${wait.join(", ")}`:""}</p>`:"";
   return `<div class="col">${net}<div class="row" style="flex-wrap:wrap">${rows}</div>${verdict}
   <div class="row"><button class="btn primary" data-act="vote-elim" ${S.ui.sel.length===1?"":"disabled"}>${S.ui.sel.length===1?`Éliminer ${nm(S.ui.sel[0])}`:"Éliminer"}</button>${realVotes()?`<button class="btn" data-act="v-reset">Remettre à zéro</button>`:""}</div>${tie?`<p class="hint">Égalité : utilisez « Égalité » ci-dessous.</p>`:""}</div>`;
 }
@@ -1437,7 +1565,7 @@ function rLanding(){if(GM.view!==""&&GM.view!=="home")return rGmWall();return `<
   <button class="btn primary" data-act="mode-gm">Je suis le maître du jeu</button>
   <button class="btn" data-act="mode-player">Je suis un joueur</button>
   ${S.phase==="game"?'<p class="hint">Une partie est en cours sur cet appareil : choisissez « maître du jeu » pour la reprendre.</p>':""}</div>`}
-function render(){const lan=STANDALONE&&!modeGet();document.getElementById("app").innerHTML=(NET.lost?rLost():"")+(lan?rLanding():S.phase==="game"?rGame():rSetup());fit();try{netSync()}catch(e){}}
+function render(){const lan=STANDALONE&&!modeGet();document.getElementById("app").innerHTML=(NET.lost?rLost():"")+(lan?rLanding():S.phase==="game"?rGame():rSetup());fit();try{document.body.dataset.ph=S.phase==='game'&&S.cycle?S.cycle.t:''}catch(e){}try{netSync()}catch(e){}try{testDock()}catch(e){}}
 let rw=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-rw)>40&&!drag){rw=innerWidth;render()}else fit()});
 render();
 if(STANDALONE&&modeGet()==="gm"&&netOK())netStart();
