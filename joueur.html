@@ -113,6 +113,30 @@ input{border-radius:6px;font-weight:600}
 .sim .rtable{width:min(100%,300px)}
 .sim .rtable button.seat{width:56px;min-height:56px}.sim .rtable .seat .av{width:38px;height:38px}
 .sim .rtable .seat .sn{font-size:12px;max-width:56px}
+
+/* ===== Palette v2 ===== */
+:root,body[data-theme=dusk]{--bg1:#2a1a4a;--bg2:#08060f;--surface:rgba(26,19,48,.95);--surface2:rgba(46,35,82,.95);--line:rgba(166,140,235,.42);--ink:#f3eefc;--muted:#b7aad8;--accent:#f0c75e;--accent2:#dcae3c;--accent-ink:#1a1405;--glow:rgba(180,140,255,.22);--seal:linear-gradient(180deg,#f7d97e,#dcae3c);--seal-ink:#1a1405;--edge:#8a6a1c;--loup:#ff7a68;--village:#5fe0b0;--solo:#c09cff}
+body[data-theme=night]{--bg1:#1b2a6b;--bg2:#05060f;--surface:rgba(16,22,48,.95);--surface2:rgba(30,40,84,.95);--line:rgba(125,150,240,.4);--ink:#eef0fb;--muted:#a8b1d8;--accent:#f0c75e;--accent2:#dcae3c;--accent-ink:#1a1405;--glow:rgba(120,150,255,.25);--seal:linear-gradient(180deg,#f7d97e,#dcae3c);--seal-ink:#1a1405;--edge:#8a6a1c;--loup:#ff7a68;--village:#5fe0b0;--solo:#c09cff}
+body[data-theme=day]{--bg1:#fff3d2;--bg2:#f2c27a;--surface:rgba(255,250,240,.97);--surface2:rgba(252,236,200,.97);--line:rgba(120,85,30,.5);--ink:#33200a;--muted:#6a5230;--accent:#8a1f12;--accent2:#a3261a;--accent-ink:#fff8ea;--glow:rgba(255,226,150,.7);--seal:linear-gradient(180deg,#4a2e14,#2c1a0a);--seal-ink:#f6dc9a;--edge:#120a04;--loup:#a8261a;--village:#1f6b45;--solo:#5b3bb0}
+body[data-theme=night]::before{background:radial-gradient(90% 55% at 50% -8%,var(--glow),transparent 70%),radial-gradient(1.6px 1.6px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1.2px 1.2px at 78% 12%,#fffb 50%,transparent 51%),radial-gradient(1.4px 1.4px at 44% 32%,#fff8 50%,transparent 51%),radial-gradient(1.2px 1.2px at 88% 40%,#fff8 50%,transparent 51%)}
+body[data-theme=dusk]::before{background:radial-gradient(90% 55% at 50% -8%,var(--glow),transparent 70%)}
+button.primary{border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 var(--edge);text-shadow:none}
+.card{outline-color:transparent;border-top:3px solid var(--accent)}
+.card.act{border-top-color:var(--accent)}
+.cardbox.c-loup{border-color:var(--loup);box-shadow:0 0 28px color-mix(in srgb,var(--loup) 40%,transparent)}
+.cardbox.c-village{border-color:var(--village);box-shadow:0 0 28px color-mix(in srgb,var(--village) 35%,transparent)}
+.cardbox.c-solo{border-color:var(--solo);box-shadow:0 0 28px color-mix(in srgb,var(--solo) 40%,transparent)}
+.camp{font-family:var(--fd);font-weight:400;font-size:21px;letter-spacing:.06em}
+.dead{border-top-color:var(--loup)}
+.victim{background:color-mix(in srgb,var(--loup) 18%,transparent);border-left:4px solid var(--loup)}
+.rtable .seat.sel .av{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rtable .seat .av{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.cands button.sel{background:color-mix(in srgb,var(--accent) 24%,var(--surface2))}
+.bar i{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.pill{background:var(--surface2)}
+body[data-theme=night] .pill{border-color:#8da0ff;color:#c9d3ff}
+body[data-theme=day] .pill{border-color:#a3261a}
+.rtable button.seat.sel,.rtable button.seat{background:none!important;box-shadow:none;border:0}
 </style>
 </head>
 <body>
