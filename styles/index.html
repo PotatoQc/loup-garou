@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grimoire du Meneur · Choisir le style</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IM+Fell+English+SC&family=Inter:wght@400;600;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--page:#0d0f16;--pink:#e3c888}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--page);color:#ece8df;font:17px/1.5 'Alegreya Sans',system-ui,sans-serif;padding-bottom:120px}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+h1{font:400 clamp(30px,6vw,52px)/1.1 'IM Fell English SC',Georgia,serif;margin:0;color:var(--pink)}
+h2{font:400 26px 'IM Fell English SC',Georgia,serif;margin:0 0 4px;color:var(--pink)}
+.lead{color:#a9afc2;max-width:62ch;margin:10px 0 0}
+.hero{padding:28px 0 8px}
+.sec{padding:30px 0 6px}.sec>p{color:#a9afc2;margin:0 0 14px;max-width:70ch}
+.pickbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.pickbar button{font:inherit;color:inherit;background:#171b27;border:1px solid #333b52;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.pickbar button[aria-pressed=true]{background:var(--pink);color:#1b1608;border-color:var(--pink);font-weight:700}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.gcard{background:#141824;border:2px solid #2a3147;border-radius:18px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:8px}
+.gcard[aria-pressed=true]{border-color:var(--pink);box-shadow:0 0 0 3px rgba(227,200,136,.25)}
+.gcard b{font-size:20px}.gcard small{color:#a9afc2}
+.minis{display:flex;gap:8px;justify-content:center}
+.sc{position:relative;overflow:hidden}.sc>.in{transform-origin:top left;position:absolute;left:0;top:0}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.phones{display:flex;gap:20px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory}
+.phones>div{scroll-snap-align:start;flex:none}
+.cap{font-size:14px;color:#a9afc2;margin:6px 4px 0;text-align:center}
+.tabs2{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.tabs2 button{font:inherit;color:inherit;background:#171b27;border:1px solid #333b52;border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer}
+.tabs2 button[aria-pressed=true]{border-color:var(--pink);color:var(--pink);background:rgba(227,200,136,.12)}
+.panel2{padding:18px;border-radius:20px;background:#0f1320;border:1px solid #232a40}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(10,12,20,.94);backdrop-filter:blur(10px);border-top:1px solid #333b52;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.sticky .wrap{font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.sticky b{color:var(--pink)}
+.sticky button{font:inherit;background:var(--pink);color:#1b1608;border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+
+/* ====== TOKENS PAR STYLE ====== */
+[data-style=grimoire]{--fd:'IM Fell English SC',Georgia,serif;--fb:'Cormorant Garamond',Georgia,serif;--fs:19px;--r:6px;--rb:4px;
+ --n-bg:radial-gradient(120% 90% at 50% 0,#2a2016,#0f0b08 70%);--n-card:#1b150f;--n-ink:#f0e4c6;--n-mut:#b9a982;--n-ac:#d4af58;--n-acink:#1b1305;--n-line:rgba(212,175,88,.5);
+ --d-bg:radial-gradient(100% 70% at 50% 0,#f1e2b8,#d9bf86);--d-card:#f6ebcb;--d-ink:#3a2812;--d-mut:#6e5733;--d-ac:#8b1a12;--d-acink:#fbf1d6;--d-line:rgba(110,80,35,.6)}
+[data-style=lune]{--fd:'Fraunces',Georgia,serif;--fb:'Inter',system-ui,sans-serif;--fs:16px;--r:24px;--rb:999px;
+ --n-bg:radial-gradient(70% 40% at 80% 0,rgba(120,140,255,.35),transparent 70%),radial-gradient(60% 40% at 10% 90%,rgba(170,100,255,.22),transparent 70%),linear-gradient(180deg,#070a24,#04061a);--n-card:rgba(255,255,255,.07);--n-ink:#eaedff;--n-mut:#9aa4d6;--n-ac:#b7c6ff;--n-acink:#0a1040;--n-line:rgba(180,195,255,.22);
+ --d-bg:linear-gradient(180deg,#ffe8c4 0,#ffc9a0 55%,#f3a7a3);--d-card:rgba(255,255,255,.62);--d-ink:#3b2542;--d-mut:#7a5a73;--d-ac:#c4482c;--d-acink:#fff6ee;--d-line:rgba(120,60,80,.22)}
+[data-style=foret]{--fd:'Fraunces',Georgia,serif;--fb:'Alegreya Sans',system-ui,sans-serif;--fs:18px;--r:22px;--rb:16px;
+ --n-bg:radial-gradient(60% 40% at 20% 100%,rgba(70,140,90,.28),transparent 70%),linear-gradient(180deg,#0c1a14,#07110c);--n-card:#14261d;--n-ink:#e9f2dc;--n-mut:#9db99f;--n-ac:#f4c64e;--n-acink:#2a1d00;--n-line:#2f5240;
+ --d-bg:linear-gradient(180deg,#e6f0c8,#b9d392);--d-card:#f8f5df;--d-ink:#26331f;--d-mut:#566a46;--d-ac:#b5471d;--d-acink:#fff4e0;--d-line:#7f9d5e}
+[data-style=tarot]{--fd:'Cinzel',Georgia,serif;--fb:'Alegreya Sans',system-ui,sans-serif;--fs:17px;--r:2px;--rb:2px;
+ --n-bg:repeating-linear-gradient(45deg,rgba(212,175,55,.04) 0 2px,transparent 2px 18px),linear-gradient(180deg,#0e0e16,#07070c);--n-card:#12121b;--n-ink:#f2ead4;--n-mut:#aaa38a;--n-ac:#d9b43c;--n-acink:#15110a;--n-line:#d9b43c;
+ --d-bg:repeating-linear-gradient(45deg,rgba(21,19,26,.05) 0 1px,transparent 1px 16px),#f4ecda;--d-card:#fffaf0;--d-ink:#15131a;--d-mut:#5d5662;--d-ac:#8b1e3f;--d-acink:#fff5ee;--d-line:#15131a}
+[data-style=sang]{--fd:'Oswald',Impact,sans-serif;--fb:'Inter',system-ui,sans-serif;--fs:16px;--r:0px;--rb:0px;
+ --n-bg:radial-gradient(80% 50% at 50% -10%,rgba(200,20,40,.28),transparent 70%),#070607;--n-card:#121012;--n-ink:#f3ecec;--n-mut:#a79a9c;--n-ac:#ff3b4b;--n-acink:#12000a;--n-line:#3a1317;
+ --d-bg:#e8e3de;--d-card:#fff;--d-ink:#0e0e0e;--d-mut:#555;--d-ac:#c4161c;--d-acink:#fff;--d-line:#0e0e0e}
+[data-style=grimoire]{--camp-loup:#e0705a;--camp-village:#9ccf9f;--camp-solo:#c6a9f4}
+[data-style=lune]{--camp-loup:#ff8d9b;--camp-village:#8fe0c0;--camp-solo:#c9a9ff}
+[data-style=foret]{--camp-loup:#ff8a6b;--camp-village:#a6e08a;--camp-solo:#d3b3ff}
+[data-style=tarot]{--camp-loup:#e8665a;--camp-village:#8fc9a3;--camp-solo:#bda4e8}
+[data-style=sang]{--camp-loup:#ff3b4b;--camp-village:#6fd39a;--camp-solo:#b58cff}
+
+/* ====== TÉLÉPHONE ====== */
+.phone{width:360px;height:720px;border-radius:38px;border:8px solid #000;position:relative;overflow:hidden;font:var(--fs)/1.35 var(--fb);background:var(--bg);color:var(--ink);padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px #0008}
+.phone.night,.phone.dusk{--bg:var(--n-bg);--card:var(--n-card);--ink:var(--n-ink);--mut:var(--n-mut);--ac:var(--n-ac);--acink:var(--n-acink);--line:var(--n-line)}
+.phone.day{--bg:var(--d-bg);--card:var(--d-card);--ink:var(--d-ink);--mut:var(--d-mut);--ac:var(--d-ac);--acink:var(--d-acink);--line:var(--d-line)}
+.ph-top{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.ph-brand{font:400 22px var(--fd);color:var(--ac);letter-spacing:.02em}
+.ph-pill{white-space:nowrap;display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:var(--rb);padding:3px 12px;font:400 15px var(--fd);color:var(--ac);background:var(--card)}
+.ph-who{font-size:14px;color:var(--mut)}.ph-who b{color:var(--ink)}
+.ph-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.ph-card h3{margin:0;font:400 22px var(--fd);color:var(--ac)}
+.ph-card p{margin:0;color:var(--mut);font-size:14px}
+.cand{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:calc(var(--r)*.6);background:transparent;color:var(--ink);font:inherit;text-align:left;min-height:44px}
+.cand .av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--ac);font:400 15px var(--fd);flex:none}
+.cand.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,transparent);font-weight:700}
+.cand .ck{margin-left:auto;color:var(--ac)}
+.pbtn{font:700 16px var(--fb);min-height:46px;border-radius:var(--rb);border:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 16px;width:100%}
+.pbtn.primary{background:var(--ac);color:var(--acink);border-color:transparent}
+.timer{text-align:center;font:400 40px/1.1 var(--fd);color:var(--ink)}
+.moonw{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.moonw .moon{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6f1dc,#bfc6e8 60%,#8d97c8);box-shadow:0 0 60px var(--ac)}
+.moonw p{font:400 26px var(--fd);margin:0}
+.rolebox{aspect-ratio:1/1;width:200px;margin:2px auto;border-radius:var(--r);border:2px solid var(--camp-village);overflow:hidden;background:#000}
+.rolebox img{width:100%;height:100%;object-fit:cover;display:block}
+.rname{text-align:center;font:400 30px var(--fd);margin:0}
+.phone .sun{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#ffe39a,#ffb347);box-shadow:0 0 30px #ffb347}
+.dayhead{display:flex;gap:12px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:3px 11px;border:1px solid var(--line);border-radius:var(--rb);font-size:14px}.chips .x{opacity:.5;text-decoration:line-through}
+
+/* ====== MENEUR ====== */
+.gm{--bg:var(--n-bg);--card:var(--n-card);--ink:var(--n-ink);--mut:var(--n-mut);--ac:var(--n-ac);--acink:var(--n-acink);--line:var(--n-line);background:var(--bg);color:var(--ink);font:var(--fs)/1.4 var(--fb);border-radius:var(--r);padding:16px;border:1px solid var(--line)}
+.gm .tabsg{display:flex;gap:16px;border-bottom:1px solid var(--line);margin-bottom:12px}.gm .tabsg span{padding:8px 0;color:var(--mut)}.gm .tabsg .on{color:var(--ac);border-bottom:2px solid var(--ac)}
+.gm .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.gm h3{margin:4px 0 8px;font:400 28px var(--fd);color:var(--ink)}
+.gm .holder{color:var(--mut);font-size:15px;margin:0 0 10px}
+.gm .script{border-left:3px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;font-style:italic;margin:0 0 12px}
+.gm .phb{border:1px solid var(--ac);border-radius:calc(var(--r)*.7);padding:9px 12px;margin-bottom:12px;font-size:15px}
+.gm .tok{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--rb);padding:6px 13px 6px 7px;margin:0 6px 6px 0;min-height:44px;background:transparent;color:inherit;font:inherit}
+.gm .tok .av{width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--ac);display:inline-flex;align-items:center;justify-content:center;font:400 15px var(--fd)}
+.gm .tok.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 20%,transparent);font-weight:700}
+.gm .tok.dead{opacity:.45;text-decoration:line-through}
+.gm .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.gbtn{font:600 16px var(--fb);border:1px solid var(--line);border-radius:var(--rb);background:transparent;color:var(--ink);padding:10px 18px;min-height:46px}
+.gbtn.primary{background:var(--ac);color:var(--acink);border-color:transparent}
+.gm ol{margin:12px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}.gm ol li{padding:7px 0;color:var(--mut);border-bottom:1px dashed var(--line);display:flex;gap:8px}.gm ol li.cur{color:var(--ac);font-weight:700}.gm ol li.done{text-decoration:line-through;opacity:.6}
+
+/* ====== LISTES ====== */
+.lst{--bg:var(--n-bg);--card:var(--n-card);--ink:var(--n-ink);--mut:var(--n-mut);--ac:var(--n-ac);--acink:var(--n-acink);--line:var(--n-line);background:var(--bg);color:var(--ink);font:var(--fs)/1.35 var(--fb);border-radius:var(--r);padding:14px;border:1px solid var(--line)}
+.step{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:var(--rb);overflow:hidden;background:var(--card)}
+.step button{width:42px;height:42px;border:0;background:transparent;color:var(--ink);font:700 20px var(--fb)}
+.step b{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}.step.z b{opacity:.45}
+.rl-total{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.rl-total b{color:var(--ac);font-size:20px}
+.camp-dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--c);flex:none}
+.c-loup{--c:var(--camp-loup)}.c-village{--c:var(--camp-village)}.c-solo{--c:var(--camp-solo)}
+/* cartes */
+.rl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.rcard{position:relative;border:2px solid var(--c);border-radius:var(--r);overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.rcard img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;filter:saturate(.85)}
+.rcard.z img{filter:grayscale(.9) brightness(.55)}
+.rcard .meta{padding:8px 10px;display:flex;flex-direction:column;gap:6px}.rcard b{font:400 17px var(--fd)}.rcard small{color:var(--mut);font-size:13px;line-height:1.25}
+.rcard .badge{position:absolute;top:8px;left:8px;background:var(--ac);color:var(--acink);font-weight:800;border-radius:999px;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+/* lignes */
+.rrows{display:flex;flex-direction:column;gap:6px}
+.rrow{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:calc(var(--r)*.7);background:var(--card)}
+.rrow.z{opacity:.7}.rrow img{width:48px;height:48px;border-radius:50%;object-fit:cover}.rrow b{display:block;font:400 18px var(--fd)}.rrow small{display:block;color:var(--mut);font-size:13.5px;line-height:1.25}
+/* groupes */
+.rgroup{border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;background:var(--card);overflow:hidden}
+.rgroup summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:48px;cursor:pointer;font:400 19px var(--fd);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.rgroup summary::-webkit-details-marker{display:none}.rgroup summary .n{margin-left:auto;background:var(--c);color:#111;border-radius:999px;padding:1px 12px;font:700 15px var(--fb)}.rgroup summary::after{content:"▾";color:var(--mut)}
+.rgroup[open] summary::after{content:"▴"}
+.rgroup .in{padding:6px 10px 10px;display:flex;flex-direction:column}
+.rgroup .ln{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}.rgroup .ln:last-child{border:0}.rgroup .ln span{flex:1}.rgroup .ln small{display:block;color:var(--mut);font-size:13px}
+/* pastilles */
+.rchips{display:flex;flex-wrap:wrap;gap:8px}
+.rchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--rb);padding:4px 6px 4px 14px;min-height:48px;background:var(--card);color:var(--ink);font:inherit}
+.rchip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--card))}
+.rchip .n{min-width:26px;height:26px;border-radius:999px;background:var(--c);color:#111;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:14px}.rchip.z .n{background:transparent;color:var(--mut);border:1px dashed var(--line)}
+.rchip .pm{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;font:700 20px var(--fb)}
+/* maître-détail */
+.rsplit{display:grid;grid-template-columns:minmax(150px,.9fr) 1.4fr;gap:12px}
+.rsplit .lst2{display:flex;flex-direction:column;gap:4px;max-height:380px;overflow:auto}
+.rsplit .it{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:calc(var(--r)*.6);border:1px solid transparent;background:transparent;color:inherit;font:inherit;text-align:left;min-height:44px}
+.rsplit .it.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}.rsplit .it .n{margin-left:auto;color:var(--ac);font-weight:800}
+.rsplit .det{border:2px solid var(--c);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:var(--card)}
+.rsplit .det img{width:min(100%,190px);border-radius:calc(var(--r)*.7)}
+.rsplit .det b{font:400 24px var(--fd)}
+@media (max-width:560px){.rsplit{grid-template-columns:1fr}.rsplit .lst2{max-height:none;flex-direction:row;flex-wrap:wrap}}
+/* vote / joueurs */
+.vlist{display:flex;flex-direction:column;gap:7px}
+.vtiles{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.vtile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;min-height:96px}
+.vtile .av{width:54px;height:54px;border-radius:50%;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--ac);display:flex;align-items:center;justify-content:center;font:400 26px var(--fd);border:2px solid transparent}
+.vtile.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--card))}.vtile.sel .av{border-color:var(--ac)}
+.vtable{position:relative;aspect-ratio:1/1;max-width:340px;margin:0 auto;border-radius:50%;border:1px dashed var(--line);background:radial-gradient(circle,color-mix(in srgb,var(--ac) 10%,transparent),transparent 70%)}
+.vtable .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--mut);font-size:14px}
+.vtable .seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;background:none;border:0;color:var(--ink);min-width:48px;min-height:48px}
+.vtable .seat .av{width:44px;height:44px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ac);font:400 20px var(--fd)}
+.vtable .seat.sel .av{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 30%,transparent);background:color-mix(in srgb,var(--ac) 25%,var(--card))}
+.vtable .seat.dead{opacity:.4}
+.pl-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:calc(var(--r)*.6);border:1px solid var(--line);background:var(--card)}
+.pl-row .no{font:400 18px var(--fd);color:var(--ac);text-align:center}.pl-row small{color:var(--mut)}.pl-row .st{font-size:14px;display:flex;gap:6px}
+.pl-row.dead{opacity:.5}.pl-row .role{display:flex;align-items:center;gap:6px}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.ptile{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:calc(var(--r)*.7);background:var(--card);padding:8px;display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center}
+.ptile img{width:56px;height:56px;border-radius:50%;object-fit:cover}.ptile.dead{opacity:.45}.ptile small{color:var(--mut)}
+
+/* ====== ORNEMENTS PAR STYLE ====== */
+[data-style=grimoire] .ph-card,[data-style=grimoire] .rcard,[data-style=grimoire] .rgroup,[data-style=grimoire] .vtile{outline:1px solid var(--line);outline-offset:-5px}
+[data-style=grimoire] .ph-brand::before,[data-style=grimoire] .ph-brand::after{content:"❦";font-size:.7em;margin:0 6px;opacity:.7}
+[data-style=grimoire] .pbtn.primary,[data-style=grimoire] .gbtn.primary{background:linear-gradient(180deg,#a3261a,#6e140c);color:#fbe9cc;border:1px solid #3d0a05;box-shadow:inset 0 1px 0 #ff9a8a55,0 2px 0 #3d0a05}
+[data-style=grimoire] .phone.day .pbtn.primary{box-shadow:inset 0 1px 0 #ff9a8a55,0 2px 0 #3d0a05}
+[data-style=grimoire] .ph-card h3::first-letter{font-size:1.5em}
+[data-style=grimoire] .phone.day{background:var(--bg),#d9bf86}
+[data-style=lune] .ph-card,[data-style=lune] .gm .phb,[data-style=lune] .rrow,[data-style=lune] .rcard,[data-style=lune] .rgroup,[data-style=lune] .vtile,[data-style=lune] .pl-row,[data-style=lune] .ptile,[data-style=lune] .rchip{backdrop-filter:blur(12px)}
+[data-style=lune] .pbtn.primary,[data-style=lune] .gbtn.primary{box-shadow:0 8px 24px color-mix(in srgb,var(--ac) 40%,transparent)}
+[data-style=lune] .cand,[data-style=lune] .gm .tok{border-color:transparent;background:rgba(255,255,255,.07)}
+[data-style=lune] .phone.day .cand{background:rgba(255,255,255,.55)}
+[data-style=lune] .phone.night::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 10%,#fff,transparent),radial-gradient(1px 1px at 70% 22%,#fff,transparent),radial-gradient(1.2px 1.2px at 40% 40%,#fff9,transparent),radial-gradient(1px 1px at 85% 62%,#fff8,transparent),radial-gradient(1.4px 1.4px at 12% 76%,#fff8,transparent);pointer-events:none}
+[data-style=foret] .pbtn,[data-style=foret] .gbtn{border-width:2px;box-shadow:0 4px 0 color-mix(in srgb,var(--line) 70%,#000)}
+[data-style=foret] .pbtn.primary,[data-style=foret] .gbtn.primary{box-shadow:0 5px 0 color-mix(in srgb,var(--ac) 55%,#000)}
+[data-style=foret] .ph-card,[data-style=foret] .rcard,[data-style=foret] .rgroup,[data-style=foret] .vtile,[data-style=foret] .gm,[data-style=foret] .lst{border-width:2px}
+[data-style=foret] .ph-card{box-shadow:0 5px 0 color-mix(in srgb,var(--line) 60%,#000)}
+[data-style=foret] .cand{border-width:2px;border-radius:14px}
+[data-style=foret] .phone.night::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:radial-gradient(40px 14px at 14% 100%,#0d2a1a 98%,transparent),radial-gradient(60px 22px at 40% 100%,#0a2315 98%,transparent),radial-gradient(50px 18px at 72% 100%,#0d2a1a 98%,transparent),radial-gradient(70px 24px at 100% 100%,#0a2315 98%,transparent);pointer-events:none}
+[data-style=tarot] .ph-card,[data-style=tarot] .rcard,[data-style=tarot] .rgroup,[data-style=tarot] .vtile,[data-style=tarot] .det,[data-style=tarot] .gm .phb{border:1px solid var(--line);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line)}
+[data-style=tarot] .ph-top,[data-style=tarot] .gm h3,[data-style=tarot] .rname{text-transform:uppercase;letter-spacing:.12em}
+[data-style=tarot] .ph-brand{letter-spacing:.1em;font-size:16px;white-space:nowrap}[data-style=tarot] .ph-pill{letter-spacing:.04em;font-size:13px}
+[data-style=tarot] .pbtn,[data-style=tarot] .gbtn{text-transform:uppercase;letter-spacing:.14em;font-family:var(--fd);font-size:14px;border:1px solid var(--ac)}
+[data-style=tarot] .pbtn.primary,[data-style=tarot] .gbtn.primary{background:var(--ac);box-shadow:inset 0 0 0 3px var(--n-card),inset 0 0 0 4px var(--acink)}
+[data-style=tarot] .phone.day .pbtn.primary{box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #fff5ee}
+[data-style=tarot] .cand{border-radius:0}
+[data-style=tarot] .rolebox{border:2px solid var(--ac);box-shadow:0 0 0 6px var(--card),0 0 0 7px var(--ac)}
+[data-style=sang] .phone,[data-style=sang] .gm,[data-style=sang] .lst{box-shadow:none}
+[data-style=sang] .ph-brand,[data-style=sang] .gm h3,[data-style=sang] .rname,[data-style=sang] .ph-card h3,[data-style=sang] .timer{text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+[data-style=sang] .pbtn,[data-style=sang] .gbtn{text-transform:uppercase;letter-spacing:.08em;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));border:0;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+[data-style=sang] .pbtn.primary,[data-style=sang] .gbtn.primary{background:var(--ac);color:#fff}
+[data-style=sang] .phone.day .ph-card,[data-style=sang] .phone.day .cand,[data-style=sang] .phone.day .pbtn:not(.primary){border:2px solid #0e0e0e;box-shadow:4px 4px 0 #0e0e0e;background:#fff}
+[data-style=sang] .phone.day .pbtn:not(.primary){clip-path:none}
+[data-style=sang] .phone.night::before{content:"";position:absolute;inset:0;opacity:.18;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");mix-blend-mode:overlay;pointer-events:none}
+[data-style=sang] .cand,[data-style=sang] .gm .tok{border-width:0 0 0 4px;border-left-color:var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+[data-style=sang] .cand.sel,[data-style=sang] .gm .tok.sel{border-left-color:var(--ac)}
+[data-style=sang] .rcard,[data-style=sang] .rrow,[data-style=sang] .pl-row{border-radius:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <section class="hero">
+  <h1>Choisir le style du Grimoire</h1>
+  <p class="lead">Cinq directions complètes pour refaire tout le jeu : l'écran des joueurs (nuit et jour), l'écran du meneur et toutes les listes. Touchez un style pour l'essayer partout, puis choisissez la présentation des listes. Votre choix est résumé en bas : copiez-le et envoyez-le moi.</p>
+  <div class="gal" id="gal" role="group" aria-label="Styles"></div>
+ </section>
+
+ <section class="sec" id="s-phones" data-style="grimoire">
+  <h2>Écran du joueur</h2>
+  <p>Même écran, quatre moments : la nuit qui tombe, une action de nuit, le débat et le vote du jour, la carte du rôle. Faites défiler sur le côté.</p>
+  <div class="phones" id="phones"></div>
+ </section>
+
+ <section class="sec" id="s-gm" data-style="grimoire">
+  <h2>Écran du meneur</h2>
+  <p>Le panneau de l'étape en cours : texte à lire, réponses des téléphones, choix de la cible.</p>
+  <div class="grid2"><div id="gm"></div><div id="gm2"></div></div>
+ </section>
+
+ <section class="sec" id="s-roles" data-style="grimoire">
+  <h2>Listes de rôles (préparation)</h2>
+  <p>Cinq façons de présenter les cartes à choisir. Touchez + et − pour essayer.</p>
+  <div class="tabs2" id="roleTabs" role="group" aria-label="Présentation des rôles"></div>
+  <div class="lst" id="roles"></div>
+ </section>
+
+ <section class="sec" id="s-vote" data-style="grimoire">
+  <h2>Listes de joueurs (vote et cibles)</h2>
+  <p>Pour voter ou choisir une cible : liste, tuiles ou table ronde. Touchez un joueur.</p>
+  <div class="tabs2" id="voteTabs" role="group" aria-label="Présentation des joueurs"></div>
+  <div class="grid2"><div class="lst" id="vote"></div><div class="lst" id="plist"></div></div>
+ </section>
+</div>
+
+<div class="sticky" role="status"><div class="wrap"><div>Style : <b id="o-style"></b> · Rôles : <b id="o-roles"></b> · Joueurs : <b id="o-vote"></b></div><button id="copy">Copier mon choix</button></div></div>
+
+<script>
+const STYLES=[
+ {k:'grimoire',n:'Grimoire enluminé',d:'Parchemin, encre et or. Sceau de cire rouge, bordures gravées, polices manuscrites. Le jour est un vieux papier, la nuit une page noire dorée.'},
+ {k:'lune',n:'Pleine lune',d:'Verre dépoli, lueurs et dégradés. Nuit étoilée violette, jour aube rose et orange. Moderne, doux, très « application ».'},
+ {k:'foret',n:'Forêt de Thiercelieux',d:'Verts profonds, lanternes ambrées, boutons épais en relief et formes rondes. Chaleureux et un peu conte de fées.'},
+ {k:'tarot',n:'Carte de tarot',d:'Art déco noir et or, doubles cadres, lettres espacées. Le jour devient du papier ivoire au trait noir et rouge vin.'},
+ {k:'sang',n:'Sang et brume',d:'Noir profond, rouge sang, grain et angles coupés. Le jour est un papier gris au style brutaliste. Dramatique et nerveux.'}];
+const ROLES=[
+ {k:'lg',n:'Loup-Garou',c:'loup',d:'Dévorent un joueur chaque nuit.',q:2},
+ {k:'villageois',n:'Simple Villageois',c:'village',d:'Aucun pouvoir, seulement son vote.',q:3},
+ {k:'voyante',n:'Voyante',c:'village',d:'Sonde le rôle d\'un joueur par nuit.',q:1},
+ {k:'sorciere',n:'Sorcière',c:'village',d:'Une potion de vie, une de mort.',q:1},
+ {k:'chasseur',n:'Chasseur',c:'village',d:'En mourant, emporte un joueur.',q:1},
+ {k:'cupidon',n:'Cupidon',c:'village',d:'Lie deux amoureux la 1re nuit.',q:0},
+ {k:'petitefille',n:'Petite Fille',c:'village',d:'Espionne les loups.',q:0},
+ {k:'salvateur',n:'Salvateur',c:'village',d:'Protège un joueur par nuit.',q:0},
+ {k:'flute',n:'Joueur de Flûte',c:'solo',d:'Charme deux joueurs par nuit.',q:0},
+ {k:'loupblanc',n:'Loup-Garou Blanc',c:'solo',d:'Trahit les loups une nuit sur deux.',q:0}];
+const CAMPS={loup:'Loups-Garous',village:'Village',solo:'Solitaires'};
+const PL=['Alice','Bastien','Chloé','David','Emma','Félix','Gaëlle','Hugo'];
+const RL=[['Voyante','village'],['Loup-Garou','loup'],['Sorcière','village'],['Chasseur','village'],['Villageois','village'],['Loup-Garou','loup'],['Cupidon','village'],['Villageois','village']];
+const av=n=>`<span class="av">${n[0]}</span>`;
+const img=k=>`../cartes/${k}.jpg`;
+const cands=(sel)=>PL.slice(1,7).map((n,i)=>`<button class="cand ${i===sel?'sel':''}">${av(n)}<span>${n}</span>${i===sel?'<span class="ck">✓</span>':''}</button>`).join('');
+const SUN='<span class="sun" style="display:inline-block"></span>';
+const phone=(t,inner)=>`<div class="phone ${t}">${inner}</div>`;
+const ptop=(p)=>`<div class="ph-top"><b class="ph-brand">Loup-Garou</b><span class="ph-pill">${p}</span></div><div class="ph-who"><b>Alice</b> · ★ Capitaine · 7 en vie sur 8</div>`;
+const P1=()=>phone('night',ptop('☾ Nuit 2')+`<div class="moonw"><div class="moon"></div><p>La nuit est tombée</p><span style="color:var(--mut)">Fermez les yeux et attendez le matin.</span></div>`);
+const P2=()=>phone('night',ptop('☾ Nuit 2')+`<div class="ph-card"><h3>La Voyante</h3><p>Qui voulez-vous sonder ?</p><div style="display:flex;flex-direction:column;gap:6px">${cands(1)}</div><button class="pbtn primary">Valider</button></div>`);
+const P3=()=>phone('day',ptop('☀ Jour 3')+`<div class="ph-card" style="align-items:center"><span style="color:var(--mut);font-size:14px">Temps de débat</span><div class="timer">3:32</div></div><div class="ph-card"><h3>Vote du village</h3><div style="display:flex;flex-direction:column;gap:6px">${cands(2).split('</button>').slice(0,4).join('</button>')}</button></div><button class="pbtn primary">Confirmer mon vote</button></div>`);
+const P4=()=>phone('dusk',ptop('✦ Préparation')+`<div class="rolebox"><img src="${img('voyante')}" alt=""></div><h2 class="rname">Voyante</h2><p style="text-align:center;margin:0;color:var(--camp-village);font-weight:700">Camp du village</p><p style="text-align:center;margin:0;color:var(--mut);font-size:14px">Chaque nuit, sonde le rôle d'un joueur.</p><button class="pbtn">Cacher la carte</button>`);
+const GM=()=>`<div class="gm"><div class="tabsg"><span class="on">Tour</span><span>Joueurs</span><span>Journal</span></div><div class="eyebrow">Nuit 2 · étape 4 sur 7</div><h3>Les Loups-Garous</h3><p class="holder">Concernés : <b>Fay</b> (place 6), <b>Gus</b> (place 7)</p><p class="script">« Loups-Garous, réveillez-vous. Mettez-vous d'accord et désignez votre victime. Rendormez-vous. »</p><div class="phb">📱 Loups : <b>1</b> / 2 ont voté</div><div>${PL.slice(0,7).map((n,i)=>`<span class="tok ${i===2?'sel':''} ${i===6?'dead':''}">${av(n)}${n}</span>`).join('')}</div><div class="btns"><button class="gbtn primary">Valider</button><button class="gbtn">Aucune victime</button></div><ol><li class="done">1 Cupidon</li><li class="done">2 La Voyante</li><li class="cur">3 Les Loups-Garous</li><li>4 La Sorcière</li></ol></div>`;
+const GM2=()=>`<div class="gm"><div class="tabsg"><span class="on">Tour</span><span>Joueurs</span><span>Journal</span></div><div class="eyebrow">Jour 3 · étape 2 sur 3</div><h3>Le vote du village</h3><p class="script">« Le village débat, puis vote. Qui sera éliminé ? »</p><div class="phb">📱 <b>5</b> / 7 ont voté · En attente : David, Emma <button class="gbtn" style="min-height:36px;padding:4px 12px;margin-left:6px">Fermer le vote</button></div><div>${PL.slice(0,7).map((n,i)=>`<span class="tok ${i===1?'sel':''}">${av(n)}${n}<b style="margin-left:4px;color:var(--ac)">${[1,3,0,0,1,0,1][i]||''}</b></span>`).join('')}</div><p style="color:var(--mut)">Bastien a le plus de voix (3).</p><div class="btns"><button class="gbtn primary">Éliminer Bastien</button><button class="gbtn">Égalité</button><button class="gbtn">Personne</button></div></div>`;
+const step=(n)=>`<span class="step ${n?'':'z'}"><button aria-label="Moins">−</button><b>${n}</b><button aria-label="Plus">+</button></span>`;
+const roleLists={
+ cards:()=>`<div class="rl-cards">${ROLES.map(r=>`<div class="rcard c-${r.c} ${r.q?'':'z'}">${r.q?`<span class="badge">×${r.q}</span>`:''}<img src="${img(r.k)}" alt=""><div class="meta"><b>${r.n}</b><small>${r.d}</small>${step(r.q)}</div></div>`).join('')}</div>`,
+ rows:()=>`<div class="rrows">${ROLES.map(r=>`<div class="rrow c-${r.c} ${r.q?'':'z'}"><img src="${img(r.k)}" alt=""><div><b>${r.n}</b><small>${r.d}</small></div>${step(r.q)}</div>`).join('')}</div>`,
+ groups:()=>Object.keys(CAMPS).map(c=>{const L=ROLES.filter(r=>r.c===c),t=L.reduce((a,r)=>a+r.q,0);return `<details class="rgroup c-${c}" ${c!=='solo'?'open':''}><summary><span class="camp-dot"></span>${CAMPS[c]}<span class="n">${t}</span></summary><div class="in">${L.map(r=>`<div class="ln"><span>${r.n}<small>${r.d}</small></span>${step(r.q)}</div>`).join('')}</div></details>`}).join(''),
+ chips:()=>`<div class="rchips">${ROLES.map(r=>`<span class="rchip c-${r.c} ${r.q?'on':'z'}"><span>${r.n}</span><button class="pm" aria-label="Moins">−</button><span class="n">${r.q}</span><button class="pm" aria-label="Plus">+</button></span>`).join('')}</div>`,
+ split:()=>{const s=ROLES[3];return `<div class="rsplit"><div class="lst2">${ROLES.map(r=>`<button class="it ${r===s?'sel':''}"><span class="camp-dot c-${r.c}"></span>${r.n}<span class="n">${r.q||''}</span></button>`).join('')}</div><div class="det c-${s.c}"><img src="${img(s.k)}" alt=""><b>${s.n}</b><small style="color:var(--mut)">${s.d}</small>${step(s.q)}</div></div>`}};
+const ROLE_OPTS=[['cards','Cartes illustrées'],['rows','Lignes compactes'],['groups','Groupes par camp'],['chips','Pastilles à compteur'],['split','Liste + détail']];
+const sel=new Set([2]);
+const voteLists={
+ list:()=>`<div class="vlist" style="--ink:var(--n-ink)">${PL.slice(0,7).map((n,i)=>`<button class="cand ${i===2?'sel':''}" style="border-color:var(--line)">${av(n)}<span>${n}</span>${i===2?'<span class="ck">✓</span>':''}</button>`).join('')}</div>`,
+ tiles:()=>`<div class="vtiles">${PL.slice(0,7).map((n,i)=>`<button class="vtile ${i===2?'sel':''}"><span class="av">${n[0]}</span><span>${n}</span></button>`).join('')}</div>`,
+ table:()=>`<div class="vtable"><div class="c">Table<br>des villageois</div>${PL.map((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/PL.length,x=50+40*Math.cos(a),y=50+40*Math.sin(a);return `<button class="seat ${i===2?'sel':''} ${i===7?'dead':''}" style="left:${x}%;top:${y}%"><span class="av">${n[0]}</span>${n}</button>`}).join('')}</div>`};
+const VOTE_OPTS=[['list','Liste'],['tiles','Tuiles'],['table','Table ronde']];
+const plist={
+ rows:()=>`<div class="vlist">${PL.map((n,i)=>{const r=RL[i];return `<div class="pl-row c-${r[1]} ${i===7?'dead':''}"><span class="no">${i+1}</span><div><b>${n}</b><br><small class="role"><span class="camp-dot"></span>${r[0]}</small></div><span class="st">${i===0?'★':''}${i===5?'♥':''}${i===7?'†':''}</span></div>`}).join('')}</div>`,
+ tiles:()=>`<div class="ptiles">${PL.map((n,i)=>{const r=RL[i],k={'Voyante':'voyante','Loup-Garou':'lg','Sorcière':'sorciere','Chasseur':'chasseur','Villageois':'villageois','Cupidon':'cupidon'}[r[0]];return `<div class="ptile c-${r[1]} ${i===7?'dead':''}"><img src="${img(k)}" alt=""><b>${n}</b><small>${r[0]}${i===0?' ★':''}${i===7?' †':''}</small></div>`}).join('')}</div>`};
+let ST=localStorage.getItem('lg-style')||'grimoire',RO=localStorage.getItem('lg-roles')||'cards',VO=localStorage.getItem('lg-vote')||'list';
+const $=id=>document.getElementById(id);
+const scaled=(html,w,h,s)=>`<div class="sc" style="width:${w*s}px;height:${h*s}px"><div class="in" style="transform:scale(${s});width:${w}px;height:${h}px">${html}</div></div>`;
+function gallery(){$('gal').innerHTML=STYLES.map(s=>`<button class="gcard" data-style="${s.k}" data-pick="${s.k}" aria-pressed="${s.k===ST}"><div class="minis">${scaled(P1(),360,720,.34)}${scaled(P3(),360,720,.34)}</div><b>${s.n}</b><small>${s.d}</small></button>`).join('')}
+function tabs(id,opts,cur,key){$(id).innerHTML=opts.map(([k,n])=>`<button data-${key}="${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}
+function paint(){
+ ['s-phones','s-gm','s-roles','s-vote'].forEach(i=>$(i).dataset.style=ST);
+ $('phones').innerHTML=[['Nuit : en attente',P1()],['Nuit : action du rôle',P2()],['Jour : débat et vote',P3()],['Carte du rôle',P4()]].map(([c,h])=>`<div>${h}<p class="cap">${c}</p></div>`).join('');
+ $('gm').innerHTML=GM();$('gm2').innerHTML=GM2();
+ tabs('roleTabs',ROLE_OPTS,RO,'role');$('roles').innerHTML=`<div class="rl-total"><span>Cartes choisies</span><b>8 / 8</b></div>`+roleLists[RO]();
+ tabs('voteTabs',VOTE_OPTS,VO,'vote');$('vote').innerHTML=`<h3 style="margin:0 0 10px;font:400 20px var(--fd);color:var(--ac)">Qui éliminer ?</h3>`+voteLists[VO]();$('plist').innerHTML=`<h3 style="margin:0 0 10px;font:400 20px var(--fd);color:var(--ac)">Joueurs de la partie</h3><div style="display:flex;gap:6px;margin-bottom:10px"><button class="gbtn" data-pl="rows" style="min-height:40px;padding:4px 14px">Lignes</button><button class="gbtn" data-pl="tiles" style="min-height:40px;padding:4px 14px">Tuiles</button></div><div id="plb">${plist[PLV]()}</div>`;
+ document.querySelectorAll('#gal .gcard').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pick===ST));
+ $('o-style').textContent=STYLES.find(s=>s.k===ST).n;$('o-roles').textContent=ROLE_OPTS.find(o=>o[0]===RO)[1];$('o-vote').textContent=VOTE_OPTS.find(o=>o[0]===VO)[1]+' / '+(PLV==='rows'?'Lignes':'Tuiles');
+ try{localStorage.setItem('lg-style',ST);localStorage.setItem('lg-roles',RO);localStorage.setItem('lg-vote',VO)}catch(e){}
+}
+let PLV='rows';
+gallery();paint();
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pick){ST=b.dataset.pick;paint()}
+ else if(b.dataset.role){RO=b.dataset.role;paint()}
+ else if(b.dataset.vote){VO=b.dataset.vote;paint()}
+ else if(b.dataset.pl){PLV=b.dataset.pl;paint()}
+ else if(b.classList.contains('cand')||b.classList.contains('vtile')||b.classList.contains('seat')){const p=b.parentElement;p.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}
+ else if(b.id==='copy'){const t=`Mon choix de style : « ${$('o-style').textContent} » · listes de rôles : « ${$('o-roles').textContent} » · listes de joueurs : « ${$('o-vote').textContent} ».`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copié ✓'},()=>{prompt('Copiez ce texte :',t)});setTimeout(()=>b.textContent='Copier mon choix',2000)}
+ else if(b.classList.contains('pm')||(b.closest('.step'))){const s=b.closest('.step,.rchip');const n=s.querySelector('b,.n');if(n){let v=+n.textContent||0;v=Math.max(0,v+(b.textContent==='+'?1:-1));n.textContent=v;s.classList.toggle('z',!v);if(s.classList.contains('rchip')){s.classList.toggle('on',!!v)}}}
+});
+</script>
+</body>
+</html>
