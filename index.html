@@ -391,6 +391,13 @@ input,select,textarea{font-weight:500;font-size:18px;border-radius:6px}
 .rs .story i{display:block;color:var(--muted);margin-top:4px;font-size:17px}
 @media (max-width:600px){.plist.ptiles{grid-template-columns:repeat(3,1fr)}}
 
+.live{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface2)}
+.lv{display:flex;flex-direction:column;gap:3px}
+.lvh{display:flex;justify-content:space-between;align-items:baseline}.lvh b{font-family:var(--display);font-weight:400;font-size:19px}
+.lvn{font-weight:700;color:var(--moon);font-size:20px}
+.lvbar{height:6px;border-radius:3px;background:var(--surface3);overflow:hidden}.lvbar i{display:block;height:100%;background:var(--moon);transition:width .3s}
+.lvw{display:flex;flex-wrap:wrap;gap:4px}.lvw span{font-size:15px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 8px}
+
 /* ===== Palette v2 : encre bleutée, or réservé aux actions, camps francs ===== */
 :root{--bg:#0b0e17;--surface:#141a2a;--surface2:#1c2338;--surface3:#262f4a;--line:#37456a;--ink:#f4efe2;--muted:#a7b0c8;
   --moon:#f0c75e;--moon-ink:#1a1405;--moon-soft:rgba(240,199,94,.16);--loup:#ff6b57;--loup-soft:rgba(255,107,87,.16);--village:#4fd1a1;--solo:#b58cff;--warn:#ffb347;
@@ -1036,7 +1043,7 @@ function capRender(){
   const rows=S.seats.map(id=>P(id)).filter(p=>p.alive).map(p=>{const c=capCount(p.id);return `<span class="vchip ${c?"has":""} ${c&&c===m?"lead":""}"><button data-act="cap-pick" data-id="${p.id}">${esc(p.name)}${c?`<b class="num">${c}</b>`:""}</button></span>`}).join("");
   const net=NET.peer?`<p class="hint">📱 <b>${n}</b> / ${tot} ont voté. <button class="btn sm" data-act="cpv-lock">${S.day.cpvLock?"Rouvrir le vote":"Fermer le vote et révéler"}</button>${(()=>{const w=S.players.filter(p=>p.alive&&NET.tokens[p.id]!=null&&NET.conns[p.id]&&pv[p.id]==null).map(p=>esc(p.name));return w.length&&!S.day.cpvLock?`<br>En attente : ${w.join(", ")}`:""})()}</p>`:"";
   const v=L.length===1?`<p><b>${nm(L[0])}</b> a le plus de voix (${m}).</p>`:L.length>1?`<p class="warn">Égalité entre ${L.map(nm).join(", ")} : choisissez vous-même.</p>`:"";
-  return `${net}<div class="row" style="flex-wrap:wrap">${rows}</div>${v}${pickUI(1,1,null,S.ui.sel.length?`Élire ${nm(S.ui.sel[0])}`:"Élire")}`}
+  return `${net}${NET.peer?liveVotes(pv,true):""}<div class="row" style="flex-wrap:wrap">${rows}</div>${v}${pickUI(1,1,null,S.ui.sel.length?`Élire ${nm(S.ui.sel[0])}`:"Élire")}`}
 function syncLead(){const {L}=leaders();S.ui.sel=realVotes()&&L.length===1?[L[0]]:[]}
 function addVote(id,dv){if(!S.day.votes)S.day.votes={};const c=(S.day.votes[id]||0)+dv;if(c<=0)delete S.day.votes[id];else S.day.votes[id]=c;syncLead()}
 function voteMode(){return S.phase==="game"&&!!S.cycle&&S.cycle.t==="day"&&!S.ui.swap&&S.ui.detail==null&&!S.pending.length&&!S.result&&S.ui.servante==null&&curStep()==="vote"}
@@ -1608,6 +1615,14 @@ function voyFull(id,mode){const t=P(id),wolf=isWolf(t);
   const body=mode==="card"?`<div class="vf-art">${art(t.role)}</div><div class="vf-name">${esc(rn(t.role))}</div>`
    :`<div class="vf-thumb ${wolf?"bad":"good"}">${THUMB(!wolf)}</div><div class="vf-name">${wolf?"C'est un loup":"Ce n'est pas un loup"}</div>`;
   return `<div class="vfull"><div class="vf-who">${esc(t.name)}</div>${body}<div class="row"><button class="btn" data-act="voy-back" data-id="${id}">Retour</button><button class="btn primary" data-act="result-next">Continuer</button></div></div>`}
+function liveVotes(pv,cap){
+  const by={};for(const k of Object.keys(pv)){const v=P(+k),t=P(pv[k]);if(v&&v.alive&&t&&t.alive)(by[t.id]=by[t.id]||[]).push(v)}
+  const ids=Object.keys(by).sort((a,b)=>by[b].reduce((s,v)=>s+(!cap&&v.captain?2:1),0)-by[a].reduce((s,v)=>s+(!cap&&v.captain?2:1),0));
+  const tot=Object.values(by).reduce((s,a)=>s+a.length,0);
+  if(!tot)return `<p class="hint live-empty">Aucun vote reçu pour l'instant. Ils apparaîtront ici en direct.</p>`;
+  const mx=Math.max(...ids.map(i=>by[i].reduce((s,v)=>s+(!cap&&v.captain?2:1),0)));
+  return `<div class="live" aria-live="polite"><div class="eyebrow">Votes en direct</div>${ids.map(i=>{const L=by[i],w=L.reduce((s,v)=>s+(!cap&&v.captain?2:1),0);
+    return `<div class="lv"><div class="lvh"><b>${nm(+i)}</b><span class="num lvn">${w}</span></div><div class="lvbar"><i style="width:${Math.round(w/mx*100)}%"></i></div><div class="lvw">${L.map(v=>`<span>${esc(v.name)}${!cap&&v.captain?" ★":""}</span>`).join("")}</div></div>`}).join("")}</div>`}
 function voteTally(){
   const {m,L}=leaders(),alive=S.players.filter(p=>p.alive);
   const rows=S.seats.map(id=>P(id)).filter(p=>p.alive&&!p.noVote||p.alive&&voteCount(p.id)).map(p=>{const c=voteCount(p.id),lead=c>0&&c===m&&realVotes()>0;
@@ -1618,7 +1633,7 @@ function voteTally(){
   const tie=realVotes()&&L.length>1;
   const wait=S.players.filter(p=>p.alive&&!p.noVote&&NET.tokens[p.id]!=null&&NET.conns[p.id]&&pvOf()[p.id]==null).map(p=>esc(p.name));
   const net=NET.peer?`<p class="hint">Téléphones : <b>${Object.keys(pvOf()).filter(k=>P(+k)&&P(+k).alive).length}</b> / ${S.players.filter(p=>p.alive&&!p.noVote&&NET.conns[p.id]).length} ont voté. <button class="btn sm" data-act="pv-lock">${S.day.pvLock?"Rouvrir le vote":"Fermer le vote et révéler"}</button>${wait.length&&!S.day.pvLock?`<br>En attente : ${wait.join(", ")}`:""}</p>`:"";
-  return `<div class="col">${net}<div class="row" style="flex-wrap:wrap">${rows}</div>${verdict}
+  return `<div class="col">${net}${NET.peer?liveVotes(pvOf(),false):""}<div class="row" style="flex-wrap:wrap">${rows}</div>${verdict}
   <div class="row"><button class="btn primary" data-act="vote-elim" ${S.ui.sel.length===1?"":"disabled"}>${S.ui.sel.length===1?`Éliminer ${nm(S.ui.sel[0])}`:"Éliminer"}</button>${realVotes()?`<button class="btn" data-act="v-reset">Remettre à zéro</button>`:""}</div>${tie?`<p class="hint">Égalité : utilisez « Égalité » ci-dessous.</p>`:""}</div>`;
 }
 function voteRender(){
