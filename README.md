@@ -14,6 +14,10 @@ Application de maître du jeu, avec une page pour les joueurs.
 3. Chaque joueur ouvre le lien, choisit son nom, puis touche sa carte pour la voir.
 4. Pendant le vote, chaque joueur touche le nom de sa cible. Le meneur voit le décompte, ferme le vote et révèle qui a voté pour qui.
 
+## Meneur virtuel
+
+À l'étape « Joueurs », cocher **Meneur virtuel** : l'application annonce les étapes à voix haute, attend les réponses des téléphones et mène la partie jusqu'à la victoire. Il faut un téléphone par joueur. L'écran du meneur ne montre aucun rôle secret ; **Prendre le contrôle** ouvre le mode meneur habituel, d'où l'on peut lui rendre la main.
+
 ## Images des cartes
 
 Les images du dossier `cartes/` sont affichées par défaut. Pour utiliser d'autres images, le meneur peut les importer depuis son téléphone (bouton « Importer des images de cartes ») : elles restent enregistrées sur son appareil et remplacent celles du dépôt.
