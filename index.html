@@ -947,7 +947,7 @@ const STEPS={
     confirm(sel){if(sel.length){S.N.gml=sel[0];log(`Le Grand Méchant Loup désigne ${P(sel[0]).name}.`,"night")}}},
   loupblanc:{title:"Le Loup-Garou Blanc",role:"loupblanc",kind:"pick",min:0,max:1,none:"Épargner les loups",filter:p=>p.alive&&isWolf(p)&&p.role!=="loupblanc",script:"Loup-Garou Blanc, réveille-toi. Veux-tu dévorer un loup-garou ? Rendors-toi.",
     confirm(sel){if(sel.length){S.N.white=sel[0];log(`Le Loup Blanc dévore ${P(sel[0]).name}.`,"night")}else log("Le Loup Blanc épargne les loups.","night")}},
-  sorciere:{title:"La Sorcière",role:"sorciere",kind:"pick",min:0,max:()=>S.potions.death?1:0,filter:p=>p.alive&&!(S.N&&!S.N.infected&&p.id===S.N.victim),script:"Sorcière, réveille-toi. Voici la victime de cette nuit. Veux-tu utiliser ta potion de vie ? Ta potion de mort ? Rendors-toi.",
+  sorciere:{title:"La Sorcière",role:"sorciere",kind:"pick",min:0,max:()=>S.potions.death?1:0,filter:p=>p.alive&&p.id!==witchVictim(),script:"Sorcière, réveille-toi. Voici la victime de cette nuit. Veux-tu utiliser ta potion de vie ? Ta potion de mort ? Rendors-toi.",
     dummy:()=>!S.potions.life&&!S.potions.death&&"Plus aucune potion : appel à blanc.",
     render:witchRender,
     confirm(sel){let any=false;
@@ -987,7 +987,9 @@ function isDummy(k){
     if(S.powersLost&&roleOf(st.role).c==="village")return"Les villageois ont perdu leurs pouvoirs (Ancien) : appel à blanc.";}
   return st.dummy?st.dummy()||false:false;
 }
-function witchHealable(){return S.phase==="game"&&!S.pending.length&&!S.result&&S.ui.detail==null&&!S.ui.swap&&curStep()==="sorciere"&&!isDummy("sorciere")&&S.N&&S.N.victim!=null&&!S.N.infected&&S.potions.life}
+/* Victime montrée à la Sorcière : personne si le Salvateur l'a protégée ou si elle est infectée */
+function witchVictim(){const N=S.N;return N&&N.victim!=null&&!N.infected&&N.victim!==N.protect?N.victim:null}
+function witchHealable(){return S.phase==="game"&&!S.pending.length&&!S.result&&S.ui.detail==null&&!S.ui.swap&&curStep()==="sorciere"&&!isDummy("sorciere")&&witchVictim()!=null&&S.potions.life}
 function curPick(){
   if(S.phase!=="game"||S.ui.detail!=null||S.ui.swap)return null;
   if(S.pending&&S.pending.length){const x=S.pending[0];
@@ -1210,8 +1212,8 @@ function netAct(id){
   const hs=stepHolders(st);if(!hs.some(h=>h.id===id))return null;
   if(k==="loups"){const W=hs,wv=(ph&&ph.wv)||{};
     return{key,k:"wolves",title:st.title,text:"Mettez-vous d'accord en silence, puis touchez votre victime.",cands:candsOf(q=>q.alive&&!isWolf(q)),none:"Aucune victime",mine:wv[id]??null,votes:W.map(w=>({name:w.name,to:wv[w.id]==null?null:wv[w.id]<0?"Aucune":nm(wv[w.id])}))}}
-  if(k==="sorciere"){const N=S.N,v=N.victim,cl=S.potions.life&&v!=null&&!N.infected;
-    return{key,k:"witch",title:st.title,victim:v!=null&&!N.infected?nm(v):null,canLife:!!cl,canKill:!!S.potions.death,cands:candsOf(STEPS.sorciere.filter),life:mine?!!ph.life:false,sel:mine?ph.sel:null,min:0,max:1,isNone:!!(mine&&ph.none)}}
+  if(k==="sorciere"){const v=witchVictim(),cl=S.potions.life&&v!=null;
+    return{key,k:"witch",title:st.title,victim:v!=null?nm(v):null,canLife:!!cl,canKill:!!S.potions.death,cands:candsOf(STEPS.sorciere.filter),life:mine?!!ph.life:false,sel:mine?ph.sel:null,min:0,max:1,isNone:!!(mine&&ph.none)}}
   if(st.kind==="pick")return{key,k:"pick",title:st.title,text:phoneText(st),min:val(st.min),max:val(st.max),none:st.none||(val(st.min)===0?"Ne rien faire":null),cands:candsOf(st.filter),sel:mine?ph.sel:null,isNone:!!(mine&&ph.none)};
   if(st.kind==="choice")return{key,k:"choice",title:st.title,text:phoneText(st),choices:st.choices().map(c=>c.l),mine:mine&&ph.i!=null?ph.i:null};
   if(st.kind==="info"&&hs.length>1)return{key,k:"info",title:st.title,text:"Réveillez-vous et reconnaissez-vous en silence.",names:hs.filter(h=>h.id!==id).map(h=>h.name)};
@@ -1544,7 +1546,7 @@ function rTable(){
     if(N){if(N.protect===pid)tags.push(["protégé","g"]);if(N.witchKill===pid)tags.push(["poison",""]);if(N.white===pid)tags.push(["L. blanc",""])}
     if(!N&&S.raven===pid&&p.alive)tags.push(["+2 voix",""]);
     const role=S.hide?"• • •":esc(rs(p.role))+(p.role==="chienloup"&&p.dog?(p.dog==="loup"?" (loup)":" (vill.)"):"")+(p.role==="enfant"&&p.wild?" (loup)":"");
-    const claw=N&&(N.victim===pid&&!N.infected||N.gml===pid)?`<span class="claw" title="Victime des loups">${CLAW}</span>`:"";
+    const claw=N&&((curStep()==="sorciere"?witchVictim()===pid:N.victim===pid&&!N.infected)||N.gml===pid)?`<span class="claw" title="Victime des loups">${CLAW}</span>`:"";
     return `<button class="${cls} c-${S.hide?"x":c}" data-act="tok" data-id="${pid}" style="left:${x}%;top:${y}%" title="${esc(p.name)} · ${S.hide?"":esc(rn(p.role))}"><span class="seat">${i+1}</span>${claw}${voteBadge(pid)}${S.hide?'<span class="art back"></span>':art(p.role)}<span class="nm">${p.alive?"":"✝ "}${esc(p.name)}</span><span class="rl">${role}</span><span class="mk">${mk}${tags.map(([t,g])=>`<span class="tag ${g}">${t}</span>`).join("")}</span></button>`;
   }).join("");
   let center="";
@@ -1641,11 +1643,11 @@ function pickUI(min,max,none,okLabel,okAct="pick-ok",noneAct="pick-none"){
   <div class="row"><button class="btn primary" data-act="${okAct}" ${ok?"":"disabled"}>${okLabel||"Valider"}</button>${none?`<button class="btn ${phOK()&&phOK().none?"primary on":""}" data-act="${noneAct}">${phOK()&&phOK().none?"✓ ":""}${none}</button>`:""}</div></div>`;
 }
 function witchRender(){
-  const N=S.N,v=N.victim;let h="";
-  if(v!=null&&!N.infected){h+=`<p class="big"><span class="claw inline">${CLAW}</span>Victime des loups : <b>${nm(v)}</b></p>`;if(N.protect===v)h+='<p class="hint">Déjà protégé·e par le Salvateur.</p>';if(P(v).role==="ancien"&&(P(v).lives??2)>1)h+='<p class="hint">C\'est l\'Ancien : il résistera de lui-même.</p>'}
-  else h+=`<p class="big">Aucune victime à montrer${N.infected?" (la victime a été infectée)":""}.</p>`;
+  const N=S.N,v=witchVictim();let h="";
+  if(v!=null){h+=`<p class="big"><span class="claw inline">${CLAW}</span>Victime des loups : <b>${nm(v)}</b></p>`;if(P(v).role==="ancien"&&(P(v).lives??2)>1)h+='<p class="hint">C\'est l\'Ancien : il résistera de lui-même.</p>'}
+  else h+=`<p class="big">Aucune victime à montrer${N.infected?" (la victime a été infectée)":""}.</p>${N.victim!=null&&N.victim===N.protect?'<p class="hint">Pour vous : le Salvateur a protégé la cible des loups.</p>':""}`;
   if(N.gml!=null)h+=`<p class="hint">Pour vous : le Grand Méchant Loup a désigné ${nm(N.gml)}.</p>`;
-  const canLife=S.potions.life&&v!=null&&!N.infected;
+  const canLife=S.potions.life&&v!=null;
   h+=`<div class="row"><button class="btn ${S.ui.life?"on":""}" data-act="witch-life" ${canLife?"":"disabled"}>${S.potions.life?(S.ui.life?"Potion de vie : utilisée":"Utiliser la potion de vie"):"Potion de vie déjà bue"}</button></div>`;
   if(canLife)h+=`<p>Potion de vie : touchez la victime marquée <span class="claw inline">${CLAW}</span> pour la soigner (elle s'entoure de vert).</p>`;
   h+=S.potions.death?`<p>Potion de mort : touchez un autre joueur, ou validez sans cible.</p>`:`<p class="hint">Potion de mort déjà utilisée.</p>`;
