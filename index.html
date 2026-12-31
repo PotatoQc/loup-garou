@@ -947,7 +947,7 @@ const STEPS={
     confirm(sel){if(sel.length){S.N.gml=sel[0];log(`Le Grand Méchant Loup désigne ${P(sel[0]).name}.`,"night")}}},
   loupblanc:{title:"Le Loup-Garou Blanc",role:"loupblanc",kind:"pick",min:0,max:1,none:"Épargner les loups",filter:p=>p.alive&&isWolf(p)&&p.role!=="loupblanc",script:"Loup-Garou Blanc, réveille-toi. Veux-tu dévorer un loup-garou ? Rendors-toi.",
     confirm(sel){if(sel.length){S.N.white=sel[0];log(`Le Loup Blanc dévore ${P(sel[0]).name}.`,"night")}else log("Le Loup Blanc épargne les loups.","night")}},
-  sorciere:{title:"La Sorcière",role:"sorciere",kind:"pick",min:0,max:()=>S.potions.death?1:0,filter:p=>p.alive,script:"Sorcière, réveille-toi. Voici la victime de cette nuit. Veux-tu utiliser ta potion de vie ? Ta potion de mort ? Rendors-toi.",
+  sorciere:{title:"La Sorcière",role:"sorciere",kind:"pick",min:0,max:()=>S.potions.death?1:0,filter:p=>p.alive&&!(S.N&&!S.N.infected&&p.id===S.N.victim),script:"Sorcière, réveille-toi. Voici la victime de cette nuit. Veux-tu utiliser ta potion de vie ? Ta potion de mort ? Rendors-toi.",
     dummy:()=>!S.potions.life&&!S.potions.death&&"Plus aucune potion : appel à blanc.",
     render:witchRender,
     confirm(sel){let any=false;
@@ -1211,7 +1211,7 @@ function netAct(id){
   if(k==="loups"){const W=hs,wv=(ph&&ph.wv)||{};
     return{key,k:"wolves",title:st.title,text:"Mettez-vous d'accord en silence, puis touchez votre victime.",cands:candsOf(q=>q.alive&&!isWolf(q)),none:"Aucune victime",mine:wv[id]??null,votes:W.map(w=>({name:w.name,to:wv[w.id]==null?null:wv[w.id]<0?"Aucune":nm(wv[w.id])}))}}
   if(k==="sorciere"){const N=S.N,v=N.victim,cl=S.potions.life&&v!=null&&!N.infected;
-    return{key,k:"witch",title:st.title,victim:v!=null&&!N.infected?nm(v):null,canLife:!!cl,canKill:!!S.potions.death,cands:candsOf(q=>q.alive),life:mine?!!ph.life:false,sel:mine?ph.sel:null,min:0,max:1,isNone:!!(mine&&ph.none)}}
+    return{key,k:"witch",title:st.title,victim:v!=null&&!N.infected?nm(v):null,canLife:!!cl,canKill:!!S.potions.death,cands:candsOf(STEPS.sorciere.filter),life:mine?!!ph.life:false,sel:mine?ph.sel:null,min:0,max:1,isNone:!!(mine&&ph.none)}}
   if(st.kind==="pick")return{key,k:"pick",title:st.title,text:phoneText(st),min:val(st.min),max:val(st.max),none:st.none||(val(st.min)===0?"Ne rien faire":null),cands:candsOf(st.filter),sel:mine?ph.sel:null,isNone:!!(mine&&ph.none)};
   if(st.kind==="choice")return{key,k:"choice",title:st.title,text:phoneText(st),choices:st.choices().map(c=>c.l),mine:mine&&ph.i!=null?ph.i:null};
   if(st.kind==="info"&&hs.length>1)return{key,k:"info",title:st.title,text:"Réveillez-vous et reconnaissez-vous en silence.",names:hs.filter(h=>h.id!==id).map(h=>h.name)};
